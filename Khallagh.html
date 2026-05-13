@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Khallagh — Made for you, exactly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bone:   '#F5F5F7',
+            paper:  '#FFFFFF',
+            ink:    '#1D1D1F',
+            ash:    '#6E6E73',
+            mute:   '#86868B',
+            line:   '#D2D2D7',
+            clay:   '#0071E3',
+            clayhi: '#0077ED',
+            sage:   '#34C759',
+            cream:  '#E8E8ED',
+          },
+          fontFamily: {
+            display: ['-apple-system', 'BlinkMacSystemFont', "'SF Pro Display'", 'Inter', 'system-ui', 'sans-serif'],
+            sans:    ['-apple-system', 'BlinkMacSystemFont', "'SF Pro Text'", 'Inter', 'system-ui', 'sans-serif'],
+            mono:    ['ui-monospace', "'SF Mono'", 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { background: #F5F5F7; color: #1D1D1F; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; }
+    body { -webkit-font-smoothing: antialiased; }
+    .font-display { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif; font-weight: 700; letter-spacing: -0.025em; }
+    .num { font-feature-settings: 'tnum' 1, 'lnum' 1; }
+    /* Subtle paper texture using radial noise */
+    .paper-tex { background-image: radial-gradient(rgba(0,0,0,0.04) 1px, transparent 1px); background-size: 3px 3px; }
+    /* Custom range slider */
+    input[type=range].clay-slider {
+      -webkit-appearance: none; appearance: none; background: transparent; width: 100%;
+    }
+    input[type=range].clay-slider::-webkit-slider-runnable-track {
+      height: 2px; background: #D2D2D7; border-radius: 2px;
+    }
+    input[type=range].clay-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; margin-top: -7px;
+      height: 16px; width: 16px; border-radius: 50%; background: #0071E3; border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+    }
+    input[type=range].clay-slider::-moz-range-track { height: 2px; background: #D2D2D7; }
+    input[type=range].clay-slider::-moz-range-thumb {
+      height: 16px; width: 16px; border-radius: 50%; background: #0071E3; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+    }
+    /* Fashion image placeholder shimmer */
+    .img-fade { background: linear-gradient(135deg, #E8E8ED, #D2D2D7); }
+    /* Smooth fade for screen transitions */
+    .screen-enter { animation: screenIn .35s ease-out both; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    /* Spinner */
+    .spinner {
+      width: 28px; height: 28px; border: 2px solid #D2D2D7; border-top-color: #0071E3;
+      border-radius: 50%; animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* Tooltip annotation */
+    .annot {
+      position: absolute; background: rgba(29,29,31,0.92); color: #FFFFFF; font-size: 11px; line-height: 1.45;
+      padding: 10px 12px; border-radius: 8px; max-width: 240px; z-index: 30;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18); letter-spacing: 0.005em; backdrop-filter: blur(8px);
+    }
+    .annot::before {
+      content: ''; position: absolute; width: 8px; height: 8px; background: rgba(29,29,31,0.92); transform: rotate(45deg);
+    }
+    .annot[data-arrow="bottom"]::before { bottom: -3px; left: 24px; }
+    .annot[data-arrow="top"]::before    { top: -3px; left: 24px; }
+    .annot[data-arrow="left"]::before   { left: -3px; top: 18px; }
+    .annot[data-arrow="right"]::before  { right: -3px; top: 18px; }
+    /* Hide scrollbar in 3D viewer */
+    /* Apple-style cards */
+    .bg-paper.border { border: none !important; border-radius: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    .bg-paper.border-dashed { border: 1.5px dashed #D2D2D7 !important; border-radius: 18px; box-shadow: none; }
+    /* Rounded inputs & textareas */
+    textarea, input[type=text], input[type=number] { border-radius: 8px !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    /* Hairline focus */
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid #0071E3; outline-offset: 2px; border-radius: 4px;
+    }
+    /* Garment viewer ambient */
+    .studio-bg {
+      background:
+        radial-gradient(60% 50% at 50% 65%, rgba(0,0,0,0.06), rgba(0,0,0,0) 70%),
+        radial-gradient(100% 80% at 50% 35%, #FFFFFF, #F5F5F7 70%, #E8E8ED 100%);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      /* Stack all 12-column grid children full width */
+      .grid.grid-cols-12 > * { grid-column: 1 / -1 !important; }
+
+      /* Reduce horizontal padding on content wrappers */
+      .px-10 { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+      .px-8  { padding-left: 1rem !important;    padding-right: 1rem !important; }
+
+      /* Scale down hero + display text */
+      [class*="text-[88"]  { font-size: clamp(2rem,   10vw, 3.5rem) !important; line-height: 1.05 !important; }
+      [class*="text-[64"]  { font-size: clamp(1.8rem,  9vw, 3rem)   !important; line-height: 1.05 !important; }
+      [class*="text-[56"]  { font-size: clamp(1.6rem,  8vw, 2.5rem) !important; line-height: 1.05 !important; }
+      [class*="text-[48"]  { font-size: clamp(1.4rem,  7vw, 2rem)   !important; line-height: 1.1  !important; }
+      [class*="text-[44"]  { font-size: clamp(1.3rem,  6vw, 1.75rem)!important; line-height: 1.1  !important; }
+      [class*="text-[40"]  { font-size: clamp(1.2rem, 5.5vw, 1.6rem)!important; }
+      [class*="text-[36"]  { font-size: clamp(1.1rem,  5vw, 1.4rem) !important; }
+
+      /* Card padding */
+      .p-8 { padding: 1.25rem !important; }
+      .p-6 { padding: 1rem   !important; }
+
+      /* Shrink the 3D viewer on mobile */
+      [style*="height: 720px"] { height: 380px !important; }
+      [style*="height: 640px"] { height: 320px !important; }
+      [style*="minHeight: 720"] { min-height: 400px !important; }
+
+      /* Disable sticky sidebars so they don't overlap */
+      .sticky:not(header) { position: relative !important; top: auto !important; }
+
+      /* Screen footer: stack vertically */
+      .border-t.bg-paper .max-w-\[1280px\],
+      .border-t.border-line.bg-paper > div {
+        height: auto !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding-top: 1.25rem !important;
+        padding-bottom: 1.25rem !important;
+        gap: 0.75rem !important;
+      }
+      .border-t.border-line.bg-paper > div button { width: 100% !important; }
+
+      /* TopBar: hide tagline text, compress avatar */
+      header .border-l.border-line.font-mono { display: none !important; }
+      header .leading-tight { display: none !important; }
+
+      /* TopBar height auto */
+      header .h-\[68px\] { height: auto !important; padding: 0.75rem 1.25rem !important; flex-wrap: wrap !important; gap: 0.5rem !important; }
+
+      /* Role switcher: smaller pills */
+      header .rounded-full button { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+
+      /* FlowRail: already has overflow-x-auto, just ensure it scrolls nicely */
+      header .h-10 { min-width: 0 !important; }
+
+      /* Grid 4-col inside social proof: stack to 1 */
+      .grid.grid-cols-4 > * { grid-column: span 1 !important; }
+      .grid.grid-cols-4 { grid-template-columns: 1fr 1fr !important; }
+
+      /* Tailor portfolio thumbnail 4-col strip stays 4-col (small thumbnails) */
+      .gap-px.bg-line.grid-cols-4 { grid-template-columns: repeat(4, 1fr) !important; }
+
+      /* Mood board 3-col grid stays 3-col (small images) */
+      .grid.grid-cols-3 { grid-template-columns: repeat(3, 1fr) !important; }
+
+      /* Fabric swatches: 3-col → 2-col on mobile */
+      .grid.grid-cols-6 { grid-template-columns: repeat(3, 1fr) !important; }
+
+      /* Process strip 4-col → 2-col */
+      .mt-16.grid.grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+      .mt-16.grid.grid-cols-4 > * { grid-column: span 1 !important; }
+
+      /* Trust band 4-col → 2-col */
+      .mt-12.grid.grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+      .mt-12.grid.grid-cols-4 > * { grid-column: span 1 !important; }
+
+      /* Production guarantees 3-col → 1 */
+      .mt-5.grid.grid-cols-3 { grid-template-columns: 1fr !important; }
+
+      /* Measurement ref grid 2-col stays */
+      .grid.grid-cols-2 { grid-template-columns: repeat(2, 1fr) !important; }
+
+      /* Bar charts: compress */
+      .h-\[180px\] { height: 120px !important; }
+      .h-\[160px\] { height: 100px !important; }
+
+      /* Gallery row-span: reset height */
+      .row-span-2 { height: 260px !important; }
+
+      /* Overflow hidden on large containers */
+      .overflow-hidden { overflow: hidden !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <script type="text/babel">
+/* Mock data + image lookups. All photography from Unsplash (no auth needed). */
+
+const UNSPLASH = {
+  // Editorial hero — woman in flowing dress
+  hero1:    'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1400&q=80&auto=format&fit=crop',
+  hero2:    'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1400&q=80&auto=format&fit=crop',
+  hero3:    'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=900&q=80&auto=format&fit=crop',
+  // Editorial accents
+  ed1:      'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=800&q=80&auto=format&fit=crop',
+  ed2:      'https://images.unsplash.com/photo-1485518882345-15568b007407?w=800&q=80&auto=format&fit=crop',
+  ed3:      'https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=800&q=80&auto=format&fit=crop',
+  ed4:      'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&q=80&auto=format&fit=crop',
+  ed5:      'https://images.unsplash.com/photo-1551803091-e20673f15770?w=800&q=80&auto=format&fit=crop',
+  ed6:      'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800&q=80&auto=format&fit=crop',
+  // Garment / atelier
+  fabric1:  'https://images.unsplash.com/photo-1558769132-92e6b8e3a575?w=600&q=80&auto=format&fit=crop',
+  atelier1: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=80&auto=format&fit=crop',
+  atelier2: 'https://images.unsplash.com/photo-1581338834647-b0fb40704e21?w=900&q=80&auto=format&fit=crop',
+  sewing1:  'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=900&q=80&auto=format&fit=crop',
+  // Mood board
+  mood1:    'https://images.unsplash.com/photo-1483721310020-03333e577078?w=500&q=80&auto=format&fit=crop',
+  mood2:    'https://images.unsplash.com/photo-1518049362265-d5b2a6b00b37?w=500&q=80&auto=format&fit=crop',
+  mood3:    'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=500&q=80&auto=format&fit=crop',
+  mood4:    'https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?w=500&q=80&auto=format&fit=crop',
+  mood5:    'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=500&q=80&auto=format&fit=crop',
+  mood6:    'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500&q=80&auto=format&fit=crop',
+  mood7:    'https://images.unsplash.com/photo-1581044777550-4cfa60707c03?w=500&q=80&auto=format&fit=crop',
+  mood8:    'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=500&q=80&auto=format&fit=crop',
+  // Portrait avatars (designers / tailors)
+  av1:      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80&auto=format&fit=crop',
+  av2:      'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200&q=80&auto=format&fit=crop',
+  av3:      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80&auto=format&fit=crop',
+  av4:      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&auto=format&fit=crop',
+  av5:      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80&auto=format&fit=crop',
+  av6:      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&q=80&auto=format&fit=crop',
+  // Tailor portfolio
+  port1:    'https://images.unsplash.com/photo-1551803091-e20673f15770?w=400&q=80&auto=format&fit=crop',
+  port2:    'https://images.unsplash.com/photo-1581044777550-4cfa60707c03?w=400&q=80&auto=format&fit=crop',
+  port3:    'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=400&q=80&auto=format&fit=crop',
+  port4:    'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400&q=80&auto=format&fit=crop',
+  // Reference images uploaded by customer
+  ref1:     'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=300&q=80&auto=format&fit=crop',
+  ref2:     'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=300&q=80&auto=format&fit=crop',
+  // Fabric swatches
+  sw_silk:    'https://images.unsplash.com/photo-1606293926249-ed22fdb13c92?w=300&q=80&auto=format&fit=crop',
+  sw_velvet:  'https://images.unsplash.com/photo-1566275529824-cca6d008f3da?w=300&q=80&auto=format&fit=crop',
+  sw_linen:   'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=300&q=80&auto=format&fit=crop',
+  sw_cotton:  'https://images.unsplash.com/photo-1597983073512-99a4f3a4eaa3?w=300&q=80&auto=format&fit=crop',
+  sw_wool:    'https://images.unsplash.com/photo-1599837565318-67429bde7162?w=300&q=80&auto=format&fit=crop',
+  sw_denim:   'https://images.unsplash.com/photo-1604176354204-9268737828e4?w=300&q=80&auto=format&fit=crop',
+};
+
+const STYLISTS_QUOTES = [
+  { name: 'Renée K., Paris', body: 'I described "a coat that feels like a Joan Didion essay." They got it. First try.' },
+  { name: 'Imani O., Brooklyn', body: 'My tailor never understood what I meant by "drape." Seeing it in 3D first changed everything.' },
+  { name: 'Sofía R., Mexico City', body: 'For my wedding I wanted something that wasn\'t in any store. Khallagh built it in three weeks.' },
+];
+
+const MOOD_LIBRARY = [
+  { id: 'm1', img: 'mood1', tag: 'Slip dress' },
+  { id: 'm2', img: 'mood2', tag: 'Wool coat' },
+  { id: 'm3', img: 'mood3', tag: 'Tailored blazer' },
+  { id: 'm4', img: 'mood4', tag: 'Linen set' },
+  { id: 'm5', img: 'mood5', tag: 'Evening gown' },
+  { id: 'm6', img: 'mood6', tag: 'Wrap dress' },
+  { id: 'm7', img: 'mood7', tag: 'Trouser suit' },
+  { id: 'm8', img: 'mood8', tag: 'Knit set' },
+];
+
+const MEASUREMENT_POINTS = [
+  // x/y as % of body silhouette, label, video duration
+  { id: 'neck',     label: 'Neck',           x: 50, y: 11, v: '0:48' },
+  { id: 'shoulder', label: 'Shoulder width', x: 50, y: 17, v: '1:02' },
+  { id: 'chest',    label: 'Bust',           x: 50, y: 26, v: '1:15' },
+  { id: 'underbust',label: 'Underbust',      x: 50, y: 32, v: '0:42' },
+  { id: 'waist',    label: 'Natural waist',  x: 50, y: 40, v: '0:58' },
+  { id: 'hip',      label: 'Hip',            x: 50, y: 50, v: '1:08' },
+  { id: 'thigh',    label: 'Thigh',          x: 44, y: 60, v: '0:50' },
+  { id: 'knee',     label: 'Knee',           x: 46, y: 72, v: '0:36' },
+  { id: 'inseam',   label: 'Inseam',         x: 56, y: 70, v: '1:20' },
+  { id: 'arm',      label: 'Arm length',     x: 28, y: 36, v: '0:52' },
+  { id: 'bicep',    label: 'Bicep',          x: 30, y: 28, v: '0:40' },
+  { id: 'wrist',    label: 'Wrist',          x: 22, y: 50, v: '0:30' },
+  { id: 'back',     label: 'Back length',    x: 72, y: 24, v: '1:05' },
+  { id: 'rise',     label: 'Front rise',     x: 60, y: 45, v: '0:55' },
+];
+
+const TAILORS = [
+  {
+    id: 't1', name: 'Mira Adesanya', city: 'Brooklyn, NY', rating: 4.94, reviews: 137,
+    avatar: 'av4', portfolio: ['port1','port2','port3','port4'],
+    delivery: '14–18 days', specialty: 'Eveningwear & silk',
+    materials: 184, labor: 310, platform: 60, shipping: 22,
+    note: 'I love working with silk charmeuse — happy to source from my Garment District supplier.'
+  },
+  {
+    id: 't2', name: 'Atelier Rivière', city: 'Montréal, QC', rating: 4.88, reviews: 92,
+    avatar: 'av5', portfolio: ['port3','port4','port1','port2'],
+    delivery: '18–24 days', specialty: 'Tailored coats & suiting',
+    materials: 165, labor: 295, platform: 55, shipping: 34,
+    note: 'Studio with two seamstresses. We pad-stitch lapels by hand — that\'s our signature.'
+  },
+  {
+    id: 't3', name: 'Hana Sato', city: 'Lisbon, Portugal', rating: 4.81, reviews: 64,
+    avatar: 'av6', portfolio: ['port2','port3','port4','port1'],
+    delivery: '10–14 days', specialty: 'Day dresses & separates',
+    materials: 142, labor: 220, platform: 44, shipping: 41,
+    note: 'Fastest turnaround of the three bidders. Linens and lightweight wools are my home turf.'
+  },
+];
+
+const DESIGNER = {
+  id: 'd1', name: 'Lucie Marchetti', tagline: 'Senior designer · Milan',
+  avatar: 'av2', joined: '2024',
+};
+
+const PRODUCTION_MILESTONES = [
+  { id: 'sourced',  label: 'Materials sourced',     hint: 'Silk charmeuse arrived from supplier in NJ' },
+  { id: 'cut',      label: 'Pattern cut',            hint: 'Pieces cut from your block; photos attached' },
+  { id: 'fit',      label: 'First virtual fitting',  hint: 'Optional 15-min video call with Mira' },
+  { id: 'stitch',   label: 'Final stitching',        hint: 'Hand-finished seams in progress' },
+  { id: 'qa',       label: 'Quality check',          hint: 'Independent QA on measurements & finish' },
+  { id: 'shipped',  label: 'Shipped',                hint: 'DHL Express · tracking provided' },
+];
+
+const DESIGNER_QUEUE = [
+  {
+    id: 'q1', customer: 'Anaïs L.', city: 'Paris', budget: '$540–$720',
+    occasion: 'Sister\'s wedding · garden ceremony in June',
+    brief: 'A long slip dress in clay or champagne silk. Cowl neck, bias cut, no slit. Not too "wedding."',
+    refs: ['ref1','ref2'], fabric: 'Silk', status: 'New', age: '12 min',
+  },
+  {
+    id: 'q2', customer: 'Theodora K.', city: 'London', budget: '$320–$460',
+    occasion: 'Everyday wear', brief: 'A cream linen jumpsuit, wide leg, deep pockets, no buttons.',
+    refs: ['mood4','mood7'], fabric: 'Linen', status: 'In progress', age: '2 hr',
+  },
+  {
+    id: 'q3', customer: 'Jules M.', city: 'Antwerp', budget: '$900–$1,200',
+    occasion: 'Studio portrait series', brief: 'Oversized double-breasted wool coat, charcoal, dropped shoulder.',
+    refs: ['mood2','mood3'], fabric: 'Wool', status: 'Awaiting brief', age: '5 hr',
+  },
+  {
+    id: 'q4', customer: 'Priya S.', city: 'Toronto', budget: '$220–$340',
+    occasion: 'Diwali dinner', brief: 'Velvet wrap top with kimono sleeves, deep plum, no shoulder pads.',
+    refs: ['mood5','mood8'], fabric: 'Velvet', status: 'Revisions', age: '1 day',
+  },
+];
+
+const TAILOR_FEED = [
+  { id: 'b1', title: 'Bias-cut silk slip dress', customer: 'Anaïs L.', city: 'Paris',
+    budget: '$540–$720', fabric: 'Silk charmeuse', deadline: 'Approved 2 hr ago', heat: 'Hot' },
+  { id: 'b2', title: 'Cream linen jumpsuit',     customer: 'Theodora K.', city: 'London',
+    budget: '$320–$460', fabric: 'Belgian linen', deadline: 'Approved yesterday', heat: 'Open' },
+  { id: 'b3', title: 'Oversized wool overcoat',  customer: 'Jules M.', city: 'Antwerp',
+    budget: '$900–$1,200', fabric: 'Italian wool melton', deadline: 'Approved 3 days ago', heat: 'Open' },
+  { id: 'b4', title: 'Velvet wrap top',          customer: 'Priya S.', city: 'Toronto',
+    budget: '$220–$340', fabric: 'Cotton velvet', deadline: 'Approved 4 days ago', heat: 'Cooling' },
+];
+
+const FABRIC_CATALOG = [
+  { id: 'f1', name: 'Silk charmeuse',     supplier: 'B&J Fabrics, NY',   price: '$48/yd',  swatch: 'sw_silk',   stock: 'In stock' },
+  { id: 'f2', name: 'Belgian linen',      supplier: 'Libeco',            price: '$32/yd',  swatch: 'sw_linen',  stock: 'In stock' },
+  { id: 'f3', name: 'Italian wool melton',supplier: 'Mood Fabrics',      price: '$62/yd',  swatch: 'sw_wool',   stock: '3 yd left' },
+  { id: 'f4', name: 'Cotton velvet',      supplier: 'Dharma Trading',    price: '$28/yd',  swatch: 'sw_velvet', stock: 'In stock' },
+  { id: 'f5', name: 'Pima cotton lawn',   supplier: 'Spechler-Vogel',    price: '$22/yd',  swatch: 'sw_cotton', stock: 'In stock' },
+  { id: 'f6', name: 'Japanese selvedge',  supplier: 'Cone Mills',        price: '$54/yd',  swatch: 'sw_denim',  stock: 'Backorder' },
+];
+
+window.AT = {
+  UNSPLASH, STYLISTS_QUOTES, MOOD_LIBRARY, MEASUREMENT_POINTS,
+  TAILORS, DESIGNER, PRODUCTION_MILESTONES, DESIGNER_QUEUE,
+  TAILOR_FEED, FABRIC_CATALOG,
+};
+
+
+/* Shared building blocks: typography, buttons, layout, image, annotation, mock loader. */
+
+const { useState, useEffect, useRef, createContext, useContext, useMemo, useCallback } = React;
+
+// ---------- App-wide context (tooltips, current screen, project state) ----------
+
+const AppCtx = createContext(null);
+const useApp = () => useContext(AppCtx);
+
+// ---------- Lucide icon helper ----------
+
+function Icon({ name, size = 16, stroke = 1.5, className = '', style }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current || !window.lucide) return;
+    ref.current.innerHTML = '';
+    const svg = window.lucide.createElement(window.lucide.icons[toPascal(name)] || window.lucide.icons.Circle);
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    svg.setAttribute('stroke-width', stroke);
+    ref.current.appendChild(svg);
+  }, [name, size, stroke]);
+  return <span ref={ref} className={"inline-flex items-center justify-center " + className} style={style} />;
+}
+function toPascal(s) {
+  return s.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join('');
+}
+
+// ---------- Buttons ----------
+
+function Button({ kind = 'primary', size = 'md', children, className = '', icon, iconRight, ...rest }) {
+  const base = 'inline-flex items-center justify-center gap-2 font-medium tracking-tight transition-colors disabled:opacity-50 disabled:cursor-not-allowed select-none';
+  const sizes = {
+    sm: 'h-8 px-3 text-[12px]',
+    md: 'h-10 px-5 text-[13px]',
+    lg: 'h-12 px-7 text-[14px]',
+  };
+  const kinds = {
+    primary:   'bg-ink text-bone hover:bg-black',
+    accent:    'bg-clay text-bone hover:bg-clayhi',
+    ghost:     'bg-transparent text-ink hover:bg-cream',
+    outline:   'bg-transparent text-ink border border-ink/70 hover:bg-ink hover:text-bone',
+    soft:      'bg-cream text-ink hover:bg-line',
+    link:      'bg-transparent text-ink underline underline-offset-4 decoration-clay hover:decoration-2 px-0',
+  };
+  return (
+    <button className={`${base} ${sizes[size]} ${kinds[kind]} ${className}`} {...rest}>
+      {icon && <Icon name={icon} size={size === 'sm' ? 14 : 16} />}
+      <span>{children}</span>
+      {iconRight && <Icon name={iconRight} size={size === 'sm' ? 14 : 16} />}
+    </button>
+  );
+}
+
+// ---------- Typography ----------
+
+function Eyebrow({ children, className = '' }) {
+  return <div className={`font-mono text-[10px] uppercase tracking-[0.18em] text-ash ${className}`}>{children}</div>;
+}
+function Display({ children, as: As = 'h1', className = '' }) {
+  return <As className={`font-display tracking-tight text-ink ${className}`}>{children}</As>;
+}
+
+// ---------- Image with editorial caption-fallback ----------
+
+function EdImage({ src, alt = '', className = '', ratio, label, children }) {
+  const [loaded, setLoaded] = useState(false);
+  const [err, setErr] = useState(false);
+  const url = window.AT.UNSPLASH[src] || src;
+  return (
+    <div className={`relative overflow-hidden img-fade ${className}`} style={ratio ? { aspectRatio: ratio } : undefined}>
+      {!err && (
+        <img
+          src={url}
+          alt={alt}
+          onLoad={() => setLoaded(true)}
+          onError={() => setErr(true)}
+          className={`w-full h-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          draggable="false"
+        />
+      )}
+      {err && (
+        <div className="absolute inset-0 flex items-center justify-center text-mute font-mono text-[10px] uppercase tracking-widest paper-tex">
+          {label || alt || 'editorial image'}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}
+
+// ---------- Annotation tooltip (toggleable) ----------
+
+function Annot({ children, x = 0, y = 0, w = 220, arrow = 'top', visible }) {
+  if (!visible) return null;
+  return (
+    <div
+      className="annot"
+      data-arrow={arrow}
+      style={{
+        left: typeof x === 'number' ? x : undefined,
+        top:  typeof y === 'number' ? y : undefined,
+        right: x === 'auto' ? undefined : undefined,
+        width: w,
+      }}
+    >
+      <div className="flex items-start gap-2">
+        <div className="mt-[2px] w-[6px] h-[6px] rounded-full bg-clay flex-none" />
+        <div>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Pill / Tag ----------
+
+function Pill({ children, kind = 'default', className = '' }) {
+  const styles = {
+    default: 'bg-cream text-ink',
+    ink:     'bg-ink text-bone',
+    clay:    'bg-clay text-bone',
+    outline: 'border border-line text-ash',
+    sage:    'bg-sage/15 text-sage',
+  };
+  return <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium tracking-tight ${styles[kind]} ${className}`}>{children}</span>;
+}
+
+// ---------- Card ----------
+
+function Card({ children, className = '', as: As = 'div', ...rest }) {
+  return <As className={`bg-paper border border-line ${className}`} {...rest}>{children}</As>;
+}
+
+// ---------- Loader overlay (1.5s stubbed API) ----------
+
+function LoaderOverlay({ visible, label }) {
+  if (!visible) return null;
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-bone/85 backdrop-blur-sm">
+      <div className="flex flex-col items-center gap-4">
+        <div className="spinner" />
+        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ash">{label || 'Working…'}</div>
+      </div>
+    </div>
+  );
+}
+
+function useMockedAction() {
+  const [loading, setLoading] = useState(false);
+  const [label, setLabel] = useState('');
+  const run = useCallback((lab, fn) => {
+    setLoading(true); setLabel(lab);
+    return new Promise(res => {
+      setTimeout(() => {
+        setLoading(false);
+        const r = typeof fn === 'function' ? fn() : undefined;
+        res(r);
+      }, 1500);
+    });
+  }, []);
+  return { loading, label, run };
+}
+
+// ---------- Top chrome: brand mark + role switcher + tooltip toggle ----------
+
+function TopBar() {
+  const app = useApp();
+  return (
+    <header className="sticky top-0 z-50 bg-bone/90 backdrop-blur border-b border-line">
+      <div className="max-w-[1280px] mx-auto px-10 h-[68px] flex items-center justify-between">
+        <a href="#" onClick={(e) => { e.preventDefault(); app.go('customer', 'landing'); }} className="flex items-center gap-2 group">
+          <div className="w-7 h-7 rounded-full border border-ink flex items-center justify-center">
+            <div className="w-2.5 h-2.5 rounded-full bg-clay" />
+          </div>
+          <div className="font-display text-[22px] tracking-tight leading-none">Khallagh</div>
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-ash ml-2 pl-3 border-l border-line hidden md:block">Made for you, exactly</div>
+        </a>
+
+        <RoleSwitcher />
+
+        <div className="flex items-center gap-3">
+<div className="flex items-center gap-2 pl-3 border-l border-line">
+            <EdImage src="av3" className="w-8 h-8 rounded-full" />
+            <div className="leading-tight hidden md:block">
+              <div className="text-[12px] font-medium">{app.currentName}</div>
+              <div className="text-[10px] text-mute">{app.currentSub}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <FlowRail />
+    </header>
+  );
+}
+
+function RoleSwitcher() {
+  const app = useApp();
+  const roles = [
+    { id: 'customer', label: 'Customer' },
+    { id: 'designer', label: 'Designer' },
+    { id: 'tailor',   label: 'Tailor' },
+  ];
+  return (
+    <div className="flex items-center gap-0 p-1 bg-cream rounded-full border border-line">
+      {roles.map(r => (
+        <button
+          key={r.id}
+          onClick={() => app.switchRole(r.id)}
+          className={`px-4 h-8 text-[12px] font-medium rounded-full transition-colors ${app.role === r.id ? 'bg-ink text-bone' : 'text-ash hover:text-ink'}`}
+        >
+          {r.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+
+
+// ---------- Flow breadcrumb rail (per role) ----------
+
+const FLOWS = {
+  customer: [
+    { id: 'landing',      label: '01 — Brief' },
+    { id: 'measurements', label: '02 — Measure' },
+    { id: 'design',       label: '03 — 3D design' },
+    { id: 'bids',         label: '04 — Tailor bids' },
+    { id: 'production',   label: '05 — Production' },
+    { id: 'delivery',     label: '06 — Delivery' },
+  ],
+  designer: [
+    { id: 'queue',     label: 'Project queue' },
+    { id: 'workspace', label: '3D workspace' },
+    { id: 'earnings',  label: 'Earnings' },
+  ],
+  tailor: [
+    { id: 'feed',     label: 'Open projects' },
+    { id: 'orders',   label: 'Active orders' },
+    { id: 'fabrics',  label: 'Earnings & fabrics' },
+  ],
+};
+
+function FlowRail() {
+  const app = useApp();
+  const flow = FLOWS[app.role];
+  const idx = flow.findIndex(s => s.id === app.screen);
+  return (
+    <div className="border-t border-line">
+      <div className="max-w-[1280px] mx-auto px-10 h-10 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        {flow.map((s, i) => {
+          const active = i === idx;
+          const past = i < idx && app.role === 'customer';
+          return (
+            <button
+              key={s.id}
+              onClick={() => app.go(app.role, s.id)}
+              className={`flex items-center gap-2 px-3 h-7 rounded-full text-[11px] font-medium tracking-tight transition-colors ${
+                active ? 'bg-ink text-bone' :
+                past   ? 'text-ash hover:text-ink' :
+                         'text-mute hover:text-ink'
+              }`}
+            >
+              {past && <Icon name="check" size={11} />}
+              <span className="font-mono uppercase tracking-[0.12em]">{s.label}</span>
+            </button>
+          );
+        })}
+        <div className="ml-auto text-[10px] text-mute font-mono tracking-[0.14em] uppercase">
+          {app.role === 'customer' ? 'Project · Anaïs L. · #PRJ-2086' : app.role === 'designer' ? 'Studio · Lucie M.' : 'Atelier Rivière · Montréal'}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Footer slat for screens ----------
+
+function ScreenFooter({ left, primary, secondary, onPrimary, onSecondary }) {
+  return (
+    <div className="border-t border-line bg-paper">
+      <div className="max-w-[1280px] mx-auto px-10 h-[88px] flex items-center justify-between">
+        <div className="text-[12px] text-ash">{left}</div>
+        <div className="flex items-center gap-3">
+          {secondary && <Button kind="ghost" onClick={onSecondary} size="lg">{secondary}</Button>}
+          {primary && <Button kind="accent" onClick={onPrimary} size="lg" iconRight="arrow-right">{primary}</Button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Section heading ----------
+
+function SectionHead({ eyebrow, title, lede, right, className = '' }) {
+  return (
+    <div className={`flex items-end justify-between gap-10 ${className}`}>
+      <div className="max-w-[640px]">
+        {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
+        <Display className="text-[44px] leading-[1.05]">{title}</Display>
+        {lede && <p className="mt-4 text-[15px] text-ash leading-relaxed max-w-[520px]">{lede}</p>}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+// ---------- Expose globals ----------
+
+Object.assign(window, {
+  useApp, AppCtx, Icon, Button, Eyebrow, Display, EdImage, Annot, Pill,
+  Card, LoaderOverlay, useMockedAction, TopBar, ScreenFooter, SectionHead,
+});
+
+
+/* Customer Step 1a: Landing page. */
+
+function CustomerLanding() {
+  const app = useApp();
+  return (
+    <div className="screen-enter">
+      {/* Hero */}
+      <section className="max-w-[1280px] mx-auto px-10 pt-16 pb-20">
+        <div className="grid grid-cols-12 gap-8 items-end">
+          <div className="col-span-7 relative">
+            <Eyebrow className="mb-6">Vol. 04 · Spring/Summer 26</Eyebrow>
+            <Display className="text-[88px] leading-[0.95] tracking-[-0.02em]">
+              The clothes you<br/>
+              <span style={{ fontWeight: 800 }}>can't quite</span> find,<br/>
+              made to your measure.
+            </Display>
+            <p className="mt-8 text-[17px] text-ash leading-relaxed max-w-[480px]">
+              You describe it. A designer renders it in 3D. You approve it, then a vetted
+              tailor sews it. Escrow held until you say it fits.
+            </p>
+            <div className="mt-10 flex items-center gap-4">
+              <Button kind="accent" size="lg" iconRight="arrow-right" onClick={() => app.go('customer', 'brief')}>
+                Start a project
+              </Button>
+              <Button kind="link" size="lg" onClick={() => document.getElementById('how-it-works').scrollIntoView({ behavior: 'smooth' })}>See how it works</Button>
+            </div>
+
+            {/* Process strip */}
+            <div id="how-it-works" className="mt-16 grid grid-cols-4 gap-6 border-t border-line pt-6">
+              {[
+                { n: '01', t: 'Brief',     s: '5 minutes' },
+                { n: '02', t: 'Render',   s: '48 hours' },
+                { n: '03', t: 'Approve',  s: 'Up to 2 revisions' },
+                { n: '04', t: 'Receive',  s: '10–24 days' },
+              ].map((s, i) => (
+                <div key={i}>
+                  <div className="font-mono text-[10px] text-mute tracking-[0.18em]">{s.n}</div>
+                  <div className="font-display text-[20px] mt-1">{s.t}</div>
+                  <div className="text-[12px] text-ash mt-0.5">{s.s}</div>
+                </div>
+              ))}
+            </div>
+
+            <Annot visible={app.tips} x={-12} y={20} arrow="left" w={240}>
+              The headline frames the gap — between fast fashion and traditional tailoring —
+              that the rest of the marketing has to keep proving.
+            </Annot>
+          </div>
+
+          <div className="col-span-5">
+            <EdImage src="hero1" ratio={4/5} label="editorial hero · woman in clay silk" />
+            <div className="mt-3 flex items-center justify-between text-[11px] text-ash">
+              <span className="font-mono uppercase tracking-[0.16em]">Project 0186 · Anaïs L.</span>
+              <span className="font-mono uppercase tracking-[0.16em]">Bias slip · silk charmeuse</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Social proof band */}
+      <section className="border-y border-line bg-paper">
+        <div className="max-w-[1280px] mx-auto px-10 py-14 grid grid-cols-12 gap-8">
+          <div className="col-span-3">
+            <Eyebrow>What women say</Eyebrow>
+            <Display className="text-[28px] mt-3 leading-tight">2,400 garments<br/>made this year.</Display>
+            <div className="mt-6 flex items-center gap-1.5">
+              {[1,2,3,4,5].map(i => <Icon key={i} name="star" size={14} className="text-clay" />)}
+              <span className="ml-2 text-[12px] text-ash num">4.91 across 1,308 reviews</span>
+            </div>
+          </div>
+          {window.AT.STYLISTS_QUOTES.map((q, i) => (
+            <div key={i} className="col-span-3 border-l border-line pl-6">
+              <Icon name="quote" size={18} className="text-clay mb-3" />
+              <p className="font-display text-[20px] leading-[1.3]">"{q.body}"</p>
+              <div className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ash">{q.name}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Gallery */}
+      <section className="max-w-[1280px] mx-auto px-10 py-20">
+        <SectionHead
+          eyebrow="Recent commissions"
+          title="A few things our customers couldn't find anywhere else."
+          right={<Button kind="ghost" iconRight="arrow-up-right">All commissions</Button>}
+        />
+        <div className="mt-12 grid grid-cols-12 gap-5">
+          {[
+            { src: 'ed2', span: 'col-span-5 row-span-2', label: 'Bias-cut silk slip · Anaïs L.' },
+            { src: 'ed3', span: 'col-span-4', label: 'Tailored wool coat · Jules M.' },
+            { src: 'ed4', span: 'col-span-3', label: 'Linen jumpsuit · Theodora K.' },
+            { src: 'ed5', span: 'col-span-4', label: 'Velvet wrap top · Priya S.' },
+            { src: 'ed6', span: 'col-span-3', label: 'Wool trouser suit · Imani O.' },
+          ].map((p, i) => (
+            <div key={i} className={`${p.span} relative`}>
+              <EdImage src={p.src} ratio={p.span.includes('row-span') ? undefined : 4/5} className={p.span.includes('row-span') ? 'h-full' : ''} label={p.label} />
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-bone">
+                <span className="text-[10px] font-mono uppercase tracking-[0.16em] bg-ink/70 px-2 py-1 backdrop-blur-sm">{p.label}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA strip */}
+      <section className="border-t border-line bg-ink text-bone">
+        <div className="max-w-[1280px] mx-auto px-10 py-20 grid grid-cols-12 gap-10 items-center">
+          <div className="col-span-7">
+            <Eyebrow className="text-mute mb-4">Start your first project</Eyebrow>
+            <Display className="text-[56px] leading-[1.02] text-bone">
+              Tell us what's in your<br/>head. We'll show it to<br/>you in 3D first.
+            </Display>
+            <p className="mt-6 text-[15px] text-bone/70 max-w-[440px]">
+              $15 design fee. Includes one AI-rendered concept and two designer-led revisions.
+              You only pay for the garment if you approve the design.
+            </p>
+          </div>
+          <div className="col-span-5 flex justify-end">
+            <Button kind="accent" size="lg" iconRight="arrow-right" onClick={() => app.go('customer', 'brief')} className="!h-14 !px-9 text-[15px]">
+              Start a project — $15 design fee
+            </Button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+window.CustomerLanding = CustomerLanding;
+
+
+/* Customer Step 1b: Project brief form. */
+
+function CustomerBrief() {
+  const app = useApp();
+  const [desc, setDesc] = useState("A long bias-cut slip dress for my sister's garden wedding in June. Cowl neck, no slit. Clay or champagne silk. I want it to feel like a Joan Didion essay — confident, unfussy, slightly undone.");
+  const [occasion, setOccasion] = useState('Wedding · garden ceremony');
+  const [budgetLow, setBudgetLow] = useState(540);
+  const [budgetHigh, setBudgetHigh] = useState(720);
+  const [fabric, setFabric] = useState('Silk');
+  const [pinned, setPinned] = useState(['m1', 'm6']);
+  const [stylist, setStylist] = useState(true);
+  const [refs, setRefs] = useState(['ref1', 'ref2']);
+  const { loading, label, run } = useMockedAction();
+
+  const togglePin = (id) => setPinned(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+
+  const submit = () => {
+    run('Sending brief to studio…', () => {
+      app.setProject({ desc, occasion, budgetLow, budgetHigh, fabric, pinned, stylist, refs });
+      app.go('customer', 'measurements');
+    });
+  };
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <LoaderOverlay visible={loading} label={label} />
+      <div className="grid grid-cols-12 gap-10">
+        {/* Left: form */}
+        <div className="col-span-7">
+          <Eyebrow className="mb-3">Step 01 · Project brief</Eyebrow>
+          <Display className="text-[48px] leading-[1.04]">Describe what you<br/>can almost picture.</Display>
+          <p className="mt-4 text-[14px] text-ash max-w-[480px]">
+            Don't worry about getting the words right. Your designer reads between the lines. Reference images help.
+          </p>
+
+          {/* Description */}
+          <div className="mt-12 relative">
+            <Eyebrow className="mb-2">Description</Eyebrow>
+            <textarea
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              rows={5}
+              className="w-full bg-paper border border-line px-4 py-3 text-[14px] leading-relaxed font-sans focus:outline-none focus:border-ink resize-none"
+              placeholder="Try: 'a long wool coat I can throw over jeans but also wear to a gallery opening.'"
+            />
+            <div className="mt-2 flex items-center justify-between text-[11px] text-mute">
+              <span>{desc.length} characters · designer reads in roughly 90s</span>
+              <button className="flex items-center gap-1.5 text-ash hover:text-ink"><Icon name="mic" size={12} />Or record voice memo</button>
+            </div>
+            <Annot visible={app.tips} x={-12} y={-32} arrow="left" w={220}>
+              Free text + voice covers customers who think visually and those who think verbally. Both feed the same designer.
+            </Annot>
+          </div>
+
+          {/* Occasion */}
+          <div className="mt-10">
+            <Eyebrow className="mb-2">Occasion</Eyebrow>
+            <div className="flex flex-wrap gap-2">
+              {['Wedding · garden ceremony', 'Everyday wear', 'Workwear', 'Evening event', 'Travel', 'No occasion'].map(o => (
+                <button key={o} onClick={() => setOccasion(o)} className={`px-4 h-9 text-[12px] font-medium rounded-full border transition-colors ${occasion === o ? 'bg-ink text-bone border-ink' : 'border-line text-ash hover:border-ink hover:text-ink'}`}>
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Budget */}
+          <div className="mt-10">
+            <div className="flex items-baseline justify-between">
+              <Eyebrow>Budget range</Eyebrow>
+              <div className="font-display text-[22px] num">${budgetLow} – ${budgetHigh}</div>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-6">
+              <div>
+                <div className="text-[11px] text-mute mb-1">Floor</div>
+                <input type="range" min="120" max="2000" step="20" value={budgetLow} onChange={(e) => setBudgetLow(Math.min(+e.target.value, budgetHigh - 60))} className="clay-slider" />
+              </div>
+              <div>
+                <div className="text-[11px] text-mute mb-1">Ceiling</div>
+                <input type="range" min="120" max="2000" step="20" value={budgetHigh} onChange={(e) => setBudgetHigh(Math.max(+e.target.value, budgetLow + 60))} className="clay-slider" />
+              </div>
+            </div>
+            <div className="mt-2 flex justify-between text-[10px] text-mute font-mono">
+              <span>$120</span><span>$2,000</span>
+            </div>
+          </div>
+
+          {/* Fabric */}
+          <div className="mt-10">
+            <Eyebrow className="mb-3">Fabric preference</Eyebrow>
+            <div className="grid grid-cols-6 gap-3">
+              {[
+                { id: 'Cotton', sw: 'sw_cotton' },
+                { id: 'Silk',   sw: 'sw_silk' },
+                { id: 'Velvet', sw: 'sw_velvet' },
+                { id: 'Linen',  sw: 'sw_linen' },
+                { id: 'Wool',   sw: 'sw_wool' },
+                { id: 'Denim',  sw: 'sw_denim' },
+              ].map(f => (
+                <button key={f.id} onClick={() => setFabric(f.id)} className={`group text-left ${fabric === f.id ? 'opacity-100' : 'opacity-80 hover:opacity-100'}`}>
+                  <EdImage src={f.sw} ratio={1} className={`${fabric === f.id ? 'ring-2 ring-clay' : 'ring-1 ring-line'}`} />
+                  <div className={`mt-2 text-[12px] flex items-center justify-between ${fabric === f.id ? 'text-ink font-medium' : 'text-ash'}`}>
+                    <span>{f.id}</span>
+                    {fabric === f.id && <Icon name="check" size={12} className="text-clay" />}
+                  </div>
+                </button>
+              ))}
+            </div>
+            <button className="mt-3 text-[12px] text-ash underline underline-offset-4 decoration-line hover:decoration-ink">Other — describe the hand-feel you want</button>
+          </div>
+
+          {/* References */}
+          <div className="mt-10">
+            <Eyebrow className="mb-3">Reference images</Eyebrow>
+            <div className="grid grid-cols-4 gap-3">
+              {refs.map((r, i) => (
+                <div key={i} className="relative group">
+                  <EdImage src={r} ratio={1} />
+                  <button onClick={() => setRefs(rs => rs.filter((_, j) => j !== i))} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-bone/90 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <Icon name="x" size={12} />
+                  </button>
+                </div>
+              ))}
+              <button className="aspect-square border border-dashed border-line flex flex-col items-center justify-center gap-2 text-ash hover:border-ink hover:text-ink">
+                <Icon name="upload" size={20} />
+                <span className="text-[11px]">Upload</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Stylist add-on */}
+          <Card className="mt-10 p-5 flex items-start gap-4 border-clay/40 bg-clay/[0.04]">
+            <div className="w-12 h-12 rounded-full bg-clay flex items-center justify-center text-bone flex-none">
+              <Icon name="video" size={18} />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-baseline justify-between">
+                <div className="font-display text-[18px]">Add a 30-min stylist video call <span className="text-clay">+$25</span></div>
+                <button
+                  onClick={() => setStylist(!stylist)}
+                  className={`w-12 h-7 rounded-full transition-colors ${stylist ? 'bg-clay' : 'bg-line'} relative`}
+                >
+                  <div className={`absolute top-0.5 ${stylist ? 'left-[26px]' : 'left-0.5'} w-6 h-6 rounded-full bg-bone transition-all shadow-sm`} />
+                </button>
+              </div>
+              <p className="text-[13px] text-ash mt-1 max-w-[440px]">For when you have a feeling but not a vocabulary. Pair with a stylist before your designer is briefed.</p>
+            </div>
+          </Card>
+        </div>
+
+        {/* Right: mood board */}
+        <div className="col-span-5">
+          <div className="sticky top-[150px]">
+            <Card className="p-6">
+              <div className="flex items-baseline justify-between mb-4">
+                <Eyebrow>Mood board · curated library</Eyebrow>
+                <span className="text-[11px] text-mute num">{pinned.length} pinned</span>
+              </div>
+              <p className="text-[12px] text-ash mb-5">Tap to pin what feels right. You don't have to explain why.</p>
+              <div className="grid grid-cols-3 gap-2">
+                {window.AT.MOOD_LIBRARY.map(m => {
+                  const isPinned = pinned.includes(m.id);
+                  return (
+                    <button key={m.id} onClick={() => togglePin(m.id)} className="relative group">
+                      <EdImage src={m.img} ratio={3/4} className={isPinned ? 'ring-2 ring-clay' : ''} />
+                      {isPinned && (
+                        <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-clay text-bone flex items-center justify-center">
+                          <Icon name="bookmark" size={12} />
+                        </div>
+                      )}
+                      <div className="absolute bottom-0 left-0 right-0 px-2 py-1.5 bg-gradient-to-t from-ink/80 to-transparent text-bone text-[10px] font-mono uppercase tracking-[0.12em]">
+                        {m.tag}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+
+            <Card className="mt-5 p-5">
+              <Eyebrow className="mb-2">What happens next</Eyebrow>
+              <ul className="space-y-3 text-[13px] text-ash">
+                <li className="flex gap-3"><span className="font-display text-clay text-[16px] leading-none mt-0.5">01</span><span>You'll add measurements (10 min, three options).</span></li>
+                <li className="flex gap-3"><span className="font-display text-clay text-[16px] leading-none mt-0.5">02</span><span>A designer picks up your brief within 48 hours and renders a 3D concept.</span></li>
+                <li className="flex gap-3"><span className="font-display text-clay text-[16px] leading-none mt-0.5">03</span><span>You approve, request revisions (×2), or cancel — no garment work begins until you say go.</span></li>
+              </ul>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      <ScreenFooter
+        left={<span>$15 design fee charged on submit · refundable if you cancel within 48 hours.</span>}
+        secondary="Save as draft"
+        primary="Continue to measurements"
+        onPrimary={submit}
+      />
+    </div>
+  );
+}
+
+window.CustomerBrief = CustomerBrief;
+
+
+/* Customer Step 2: Measurements. */
+
+function CustomerMeasurements() {
+  const app = useApp();
+  const [active, setActive] = useState('chest');
+  const [method, setMethod] = useState('self');  // self | scout | upload
+  const [savedProfile, setSavedProfile] = useState(true);
+  const [unit, setUnit] = useState('in');  // in | cm
+  const [view, setView] = useState('front');  // front | back
+  const [fullscreen, setFullscreen] = useState(false);
+  const diagramRef = useRef(null);
+  const { loading, label, run } = useMockedAction();
+
+  const proceed = () => {
+    run('Saving body profile…', () => app.go('customer', 'design'));
+  };
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <LoaderOverlay visible={loading} label={label} />
+
+      <div className="grid grid-cols-12 gap-10">
+        {/* Left: body diagram */}
+        <div className="col-span-7">
+          <Eyebrow className="mb-3">Step 02 · Measurements</Eyebrow>
+          <Display className="text-[48px] leading-[1.04]">Your body, on file.<br/>One time. Reused forever.</Display>
+          <p className="mt-4 text-[14px] text-ash max-w-[440px]">
+            Fourteen points. Each has a 30-to-90 second how-to video. Save it once as a profile and skip this step for every future project.
+          </p>
+
+          {/* Body diagram */}
+          <Card className="mt-10 p-8 relative overflow-hidden" style={{ minHeight: 720 }} ref={diagramRef}>
+            <div className="absolute top-6 left-6 flex items-center gap-2">
+  <Pill kind="outline"><Icon name="user-round" size={11} />Anaïs L. · Body profile #1</Pill>
+              <Pill kind="outline"><Icon name={view === 'front' ? 'eye' : 'flip-horizontal'} size={11} />{view === 'front' ? 'Front view' : 'Back view'}</Pill>
+{savedProfile && <Pill kind="sage"><Icon name="check" size={11} />Saved · last edited 2 weeks ago</Pill>}
+            </div>
+            <div className="absolute top-6 right-6 flex items-center gap-2">
+              <button title="Toggle front/back view" onClick={() => setView(v => v === 'front' ? 'back' : 'front')} className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${view === 'back' ? 'bg-ink text-bone border-ink' : 'border-line hover:border-ink'}`}><Icon name="rotate-3d" size={14} /></button>
+              <button title={`Switch to ${unit === 'in' ? 'cm' : 'inches'}`} onClick={() => setUnit(u => u === 'in' ? 'cm' : 'in')} className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${unit === 'cm' ? 'bg-ink text-bone border-ink' : 'border-line hover:border-ink'}`}><Icon name="ruler" size={14} /></button>
+              <button title="Fullscreen" onClick={() => { const el = diagramRef.current; if (!document.fullscreenElement) { el?.requestFullscreen(); setFullscreen(true); } else { document.exitFullscreen(); setFullscreen(false); } }} className="w-9 h-9 rounded-full bg-ink text-bone flex items-center justify-center hover:opacity-80"><Icon name={fullscreen ? 'minimize-2' : 'maximize-2'} size={14} /></button>
+            </div>
+
+            {/* Silhouette */}
+            <div className="relative mx-auto" style={{ width: 320, height: 620, marginTop: 60 }}>
+              <BodySilhouette />
+              {/* Measurement points */}
+              {window.AT.MEASUREMENT_POINTS.map(p => (
+                <button
+                  key={p.id}
+                  onClick={() => setActive(p.id)}
+                  className="absolute group"
+                  style={{ left: `${p.x}%`, top: `${p.y}%`, transform: 'translate(-50%, -50%)' }}
+                >
+                  <div className={`w-3 h-3 rounded-full transition-all ${active === p.id ? 'bg-clay scale-150 ring-2 ring-clay/30' : 'bg-ink/40 hover:bg-ink hover:scale-125'}`} />
+                  {active === p.id && (
+                    <div className="absolute left-5 top-1/2 -translate-y-1/2 whitespace-nowrap bg-ink text-bone px-2 py-1 text-[10px] font-mono uppercase tracking-[0.12em]">
+                      {p.label}
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <Annot visible={app.tips} x={20} y={120} arrow="left" w={220}>
+              The visual diagram is more accurate than a long form. Customers don't always know what "high hip" means, but they know where it is.
+            </Annot>
+          </Card>
+        </div>
+
+        {/* Right: how-to + methods */}
+        <div className="col-span-5">
+          <div className="sticky top-[150px]">
+            {/* Active point */}
+            <Card className="overflow-hidden">
+              <div className="relative">
+                <EdImage src="atelier1" ratio={16/9} />
+                <div className="absolute inset-0 bg-ink/40 flex items-center justify-center">
+                  <button className="w-14 h-14 rounded-full bg-bone flex items-center justify-center hover:scale-105 transition-transform">
+                    <Icon name="play" size={20} className="ml-0.5" />
+                  </button>
+                </div>
+                <div className="absolute bottom-3 right-3 bg-ink/80 text-bone px-2 py-1 text-[10px] font-mono tracking-[0.12em] num">
+                  {window.AT.MEASUREMENT_POINTS.find(p => p.id === active)?.v}
+                </div>
+              </div>
+              <div className="p-5">
+                <Eyebrow>How to measure</Eyebrow>
+                <div className="font-display text-[26px] mt-1 leading-tight">{window.AT.MEASUREMENT_POINTS.find(p => p.id === active)?.label}</div>
+                <p className="text-[13px] text-ash mt-2 leading-relaxed">
+                  {active === 'chest'
+                    ? 'Wrap the tape around the fullest part. Keep it level all the way around. Don\'t inhale — measure as you exhale.'
+                    : active === 'waist'
+                    ? 'Find your natural waist — the narrowest part, usually just above your belly button. Don\'t pull tight.'
+                    : 'A short demo for ' + window.AT.MEASUREMENT_POINTS.find(p => p.id === active)?.label + '. Tap play to watch.'}
+                </p>
+                <div className="mt-4 flex items-center gap-3">
+                  <input className="bg-cream px-3 h-10 text-[14px] num w-28 focus:outline-none border border-line focus:border-ink" placeholder="0.0" defaultValue={unit === 'in' ? '34.5' : '87.6'} key={unit} />
+                  <span className="text-[12px] text-ash">{unit === 'in' ? 'inches' : 'cm'}</span>
+                  <button onClick={() => setUnit(u => u === 'in' ? 'cm' : 'in')} className="ml-auto text-[12px] text-ash hover:text-ink underline underline-offset-4">Switch to {unit === 'in' ? 'cm' : 'inches'}</button>
+                </div>
+              </div>
+            </Card>
+
+            {/* Method picker */}
+            <div className="mt-8">
+              <Eyebrow className="mb-3">Three ways to do this</Eyebrow>
+              <div className="space-y-3">
+                <MethodCard
+                  active={method === 'self'} onClick={() => setMethod('self')}
+                  icon="smartphone" title="Self-measure at home" price="Free"
+                  desc="Your phone uses its camera to verify each point as you tape it. Most accurate."
+                  meta="10–15 min · 14 short videos"
+                />
+                <MethodCard
+                  active={method === 'scout'} onClick={() => setMethod('scout')}
+                  icon="map-pin" title="Book a Khallagh Scout" price="$40"
+                  desc="A vetted local fit specialist comes to you, measures you, and uploads the profile."
+                  meta="Available in 8 launch cities · next slot: tomorrow 3pm"
+                />
+                <MethodCard
+                  active={method === 'upload'} onClick={() => setMethod('upload')}
+                  icon="file-up" title="Upload existing measurements" price="Free"
+                  desc="Have a tailor's spec sheet? Drop the PDF or type it in manually."
+                  meta="Supports PDF, image, or 14-field form"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ScreenFooter
+        left={<span>14 of 14 points measured · your profile will be reusable across future projects.</span>}
+        secondary="Back to brief"
+        primary="Continue to design"
+        onPrimary={proceed}
+        onSecondary={() => app.go('customer', 'brief')}
+      />
+    </div>
+  );
+}
+
+function MethodCard({ active, onClick, icon, title, price, desc, meta }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full text-left p-5 border transition-all ${active ? 'bg-paper border-ink' : 'bg-paper border-line hover:border-ash'}`}
+    >
+      <div className="flex items-start gap-4">
+        <div className={`w-10 h-10 rounded-full flex-none flex items-center justify-center border ${active ? 'bg-clay text-bone border-clay' : 'border-line text-ash'}`}>
+          <Icon name={icon} size={16} />
+        </div>
+        <div className="flex-1">
+          <div className="flex items-baseline justify-between">
+            <div className="font-display text-[18px] leading-tight">{title}</div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ash">{price}</div>
+          </div>
+          <p className="text-[12.5px] text-ash mt-1 leading-relaxed">{desc}</p>
+          <div className="text-[11px] text-mute mt-2">{meta}</div>
+        </div>
+        <div className={`w-4 h-4 rounded-full border-2 flex-none mt-1 flex items-center justify-center ${active ? 'border-clay bg-clay' : 'border-line'}`}>
+          {active && <div className="w-1.5 h-1.5 rounded-full bg-bone" />}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function BodySilhouette() {
+  // Simple silhouette via SVG — neutral, no anatomical detail.
+  return (
+    <svg viewBox="0 0 200 400" className="absolute inset-0 w-full h-full">
+      <defs>
+        <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#EFE9DE" />
+          <stop offset="100%" stopColor="#E5DFD5" />
+        </linearGradient>
+      </defs>
+      {/* Head */}
+      <ellipse cx="100" cy="28" rx="18" ry="22" fill="url(#bodyG)" stroke="#D8D1C2" strokeWidth="0.5" />
+      {/* Neck */}
+      <rect x="92" y="48" width="16" height="14" fill="url(#bodyG)" stroke="#D8D1C2" strokeWidth="0.5" />
+      {/* Torso */}
+      <path d="M 70 64 Q 60 70 58 95 Q 56 130 62 165 Q 65 180 70 195 L 130 195 Q 135 180 138 165 Q 144 130 142 95 Q 140 70 130 64 Q 115 60 100 60 Q 85 60 70 64 Z"
+        fill="url(#bodyG)" stroke="#D8D1C2" strokeWidth="0.5" />
+      {/* Arms */}
+      <path d="M 60 70 Q 48 90 44 130 Q 42 170 46 210 L 56 212 Q 58 175 62 140 Q 64 110 70 90 Z" fill="url(#bodyG)" stroke="#D8D1C2" strokeWidth="0.5" />
+      <path d="M 140 70 Q 152 90 156 130 Q 158 170 154 210 L 144 212 Q 142 175 138 140 Q 136 110 130 90 Z" fill="url(#bodyG)" stroke="#D8D1C2" strokeWidth="0.5" />
+      {/* Hips */}
+      <path d="M 68 195 Q 60 215 62 240 L 100 245 L 138 240 Q 140 215 132 195 Z" fill="url(#bodyG)" stroke="#D8D1C2" strokeWidth="0.5" />
+      {/* Legs */}
+      <path d="M 70 240 Q 68 290 72 340 Q 74 370 78 388 L 96 388 Q 98 360 98 320 Q 98 280 95 240 Z" fill="url(#bodyG)" stroke="#D8D1C2" strokeWidth="0.5" />
+      <path d="M 130 240 Q 132 290 128 340 Q 126 370 122 388 L 104 388 Q 102 360 102 320 Q 102 280 105 240 Z" fill="url(#bodyG)" stroke="#D8D1C2" strokeWidth="0.5" />
+    </svg>
+  );
+}
+
+window.CustomerMeasurements = CustomerMeasurements;
+
+
+/* Customer Step 3: 3D design viewer (hero of the product). */
+
+function CustomerDesign() {
+  const app = useApp();
+  const [color, setColor] = useState('clay');
+  const [fabric, setFabric] = useState('silk');
+  const [angle, setAngle] = useState(15);
+  const [zoom, setZoom] = useState(1);
+  const [showRevModal, setShowRevModal] = useState(false);
+  const [revisions, setRevisions] = useState(0);
+  const { loading, label, run } = useMockedAction();
+
+  const approve = () => run('Approving design and routing to tailors…', () => app.go('customer', 'bids'));
+  const requestRev = () => {
+    setShowRevModal(false);
+    run('Sending revision notes to Lucie…', () => setRevisions(r => r + 1));
+  };
+
+  const colors = [
+    { id: 'clay',       hex: '#C66B4A', label: 'Clay' },
+    { id: 'champagne',  hex: '#D9C6A3', label: 'Champagne' },
+    { id: 'ink',        hex: '#1F1B17', label: 'Midnight ink' },
+    { id: 'sage',       hex: '#7B8A6E', label: 'Sage' },
+    { id: 'bone',       hex: '#EFE9DE', label: 'Bone' },
+  ];
+  const current = colors.find(c => c.id === color);
+
+  return (
+    <div className="screen-enter">
+      <LoaderOverlay visible={loading} label={label} />
+
+      <div className="max-w-[1280px] mx-auto px-10 pt-10 pb-4">
+        <div className="flex items-end justify-between mb-6">
+          <div>
+            <Eyebrow className="mb-2">Step 03 · Concept · Revision {revisions} of 2</Eyebrow>
+            <Display className="text-[40px] leading-[1.05]">Bias-cut silk slip in clay.</Display>
+          </div>
+          <Pill kind="sage"><Icon name="sparkles" size={11} />AI base · designer-refined · 2 of 2 revisions left</Pill>
+        </div>
+      </div>
+
+      <div className="max-w-[1280px] mx-auto px-10 grid grid-cols-12 gap-6">
+        {/* 3D viewer */}
+        <div className="col-span-8 relative">
+          <div className="studio-bg border border-line relative overflow-hidden" style={{ height: 720 }}>
+            {/* Garment "render" */}
+            <GarmentRender color={current.hex} fabric={fabric} angle={angle} zoom={zoom} />
+
+            {/* Viewer chrome */}
+            <div className="absolute top-5 left-5 flex items-center gap-2">
+              <Pill kind="ink"><Icon name="box" size={11} />3D · 360°</Pill>
+              <Pill kind="outline" className="bg-bone"><Icon name="ruler" size={11} />Sized to your profile</Pill>
+            </div>
+            <div className="absolute top-5 right-5 flex items-center gap-2">
+              <button className="w-9 h-9 rounded-full bg-bone border border-line flex items-center justify-center hover:border-ink"><Icon name="maximize" size={14} /></button>
+              <button className="w-9 h-9 rounded-full bg-bone border border-line flex items-center justify-center hover:border-ink"><Icon name="share-2" size={14} /></button>
+            </div>
+
+            {/* Rotation control */}
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-bone/95 backdrop-blur px-4 py-2 border border-line rounded-full">
+              <button onClick={() => setAngle(a => a - 30)} className="w-8 h-8 rounded-full hover:bg-cream flex items-center justify-center"><Icon name="chevron-left" size={14} /></button>
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ash num min-w-[80px] text-center">{((angle % 360 + 360) % 360).toString().padStart(3, '0')}° rotation</div>
+              <button onClick={() => setAngle(a => a + 30)} className="w-8 h-8 rounded-full hover:bg-cream flex items-center justify-center"><Icon name="chevron-right" size={14} /></button>
+              <div className="w-px h-5 bg-line" />
+              <button onClick={() => setZoom(z => Math.max(0.8, z - 0.1))} className="w-8 h-8 rounded-full hover:bg-cream flex items-center justify-center"><Icon name="zoom-out" size={14} /></button>
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ash num min-w-[40px] text-center">{Math.round(zoom * 100)}%</div>
+              <button onClick={() => setZoom(z => Math.min(1.6, z + 0.1))} className="w-8 h-8 rounded-full hover:bg-cream flex items-center justify-center"><Icon name="zoom-in" size={14} /></button>
+            </div>
+
+            {/* Color swatches */}
+            <div className="absolute bottom-6 right-6 flex flex-col items-center gap-2 bg-bone/95 backdrop-blur p-3 border border-line">
+              <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-ash mb-1">Colorway</div>
+              {colors.map(c => (
+                <button key={c.id} onClick={() => setColor(c.id)} title={c.label}
+                  className={`w-7 h-7 rounded-full border transition-transform ${color === c.id ? 'scale-110 border-ink ring-2 ring-bone ring-offset-1 ring-offset-ink' : 'border-line hover:scale-105'}`}
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+            </div>
+
+            <Annot visible={app.tips} x={32} y={460} arrow="left" w={220}>
+              The 3D viewer is the product. Without it, the customer is buying blind. Every other screen exists to support this moment of approval.
+            </Annot>
+          </div>
+
+          {/* Thumb strip */}
+          <div className="mt-4 flex items-center gap-2">
+            {['atelier1', 'atelier2', 'sewing1', 'fabric1'].map((s, i) => (
+              <button key={i} className={`w-20 h-20 border ${i === 0 ? 'border-ink' : 'border-line opacity-70 hover:opacity-100'}`}>
+                <EdImage src={s} className="w-full h-full" />
+              </button>
+            ))}
+            <div className="ml-auto text-[11px] text-ash font-mono uppercase tracking-[0.14em]">4 reference renders · drag to compare</div>
+          </div>
+        </div>
+
+        {/* Right rail */}
+        <div className="col-span-4">
+          <Card className="p-6">
+            <Eyebrow>Designer</Eyebrow>
+            <div className="mt-3 flex items-center gap-3">
+              <EdImage src="av2" className="w-12 h-12 rounded-full" />
+              <div>
+                <div className="font-display text-[18px] leading-tight">{window.AT.DESIGNER.name}</div>
+                <div className="text-[11px] text-ash">{window.AT.DESIGNER.tagline}</div>
+              </div>
+              <button className="ml-auto w-9 h-9 rounded-full border border-line flex items-center justify-center hover:border-ink"><Icon name="message-circle" size={14} /></button>
+            </div>
+            <p className="mt-4 text-[12px] text-ash leading-relaxed border-l-2 border-clay pl-3">
+              "I leaned into your Joan Didion reference — kept the silhouette quiet, let the silk do the work. Cowl is set just below the collarbone. Happy to soften or sharpen."
+            </p>
+          </Card>
+
+          <Card className="mt-4 p-6">
+            <Eyebrow>Written description</Eyebrow>
+            <p className="mt-3 text-[14px] leading-relaxed">
+              Floor-length bias-cut slip in clay-toned silk charmeuse. Adjustable spaghetti straps, soft cowl neckline,
+              French seams throughout. Hem hand-rolled. Side slit eliminated per your brief.
+            </p>
+            <div className="mt-5 pt-4 border-t border-line">
+              <Eyebrow className="mb-3">Materials</Eyebrow>
+              <div className="space-y-2 text-[13px]">
+                {[
+                  ['Body',    'Silk charmeuse, 19mm'],
+                  ['Lining',  'Habotai silk, 8mm'],
+                  ['Trim',    'Bias binding, self-fabric'],
+                  ['Notions', 'Adjustable slider strap'],
+                ].map(([l, v]) => (
+                  <div key={l} className="flex justify-between border-b border-line/50 pb-1.5">
+                    <span className="text-ash">{l}</span><span className="font-medium">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="mt-5 pt-4 border-t border-line">
+              <Eyebrow className="mb-3">Fabric in viewer</Eyebrow>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'silk',   sw: 'sw_silk',   label: 'Silk' },
+                  { id: 'linen',  sw: 'sw_linen',  label: 'Linen' },
+                  { id: 'velvet', sw: 'sw_velvet', label: 'Velvet' },
+                ].map(f => (
+                  <button key={f.id} onClick={() => setFabric(f.id)} className={`text-left ${fabric === f.id ? '' : 'opacity-60 hover:opacity-100'}`}>
+                    <EdImage src={f.sw} ratio={1} className={fabric === f.id ? 'ring-2 ring-clay' : ''} />
+                    <div className="text-[11px] mt-1 text-ash">{f.label}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Card>
+
+          <Card className="mt-4 p-6">
+            <Eyebrow className="mb-3">Revisions</Eyebrow>
+            <div className="flex items-center gap-2">
+              {[0, 1].map(i => (
+                <div key={i} className={`flex-1 h-1.5 rounded-full ${i < revisions ? 'bg-clay' : 'bg-line'}`} />
+              ))}
+            </div>
+            <div className="mt-3 text-[12px] text-ash">{2 - revisions} revisions remaining. Each new render is delivered within 24 hours.</div>
+          </Card>
+
+          <div className="mt-5 space-y-2">
+            <Button kind="accent" size="lg" className="w-full" icon="check" onClick={approve}>Approve design</Button>
+            <Button kind="outline" size="lg" className="w-full" icon="rotate-cw" onClick={() => setShowRevModal(true)}>Request revision</Button>
+            <Button kind="ghost" size="md" className="w-full">Cancel project</Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="h-20" />
+
+      {showRevModal && <RevisionModal onClose={() => setShowRevModal(false)} onSubmit={requestRev} />}
+    </div>
+  );
+}
+
+function GarmentRender({ color, fabric, angle, zoom }) {
+  // Simulate 3D garment rotation:
+  // - scaleX(|cos|) gives foreshortening (narrows as it turns edge-on)
+  // - shift shading gradient direction based on which face is lit
+  // - show back silhouette when cos < 0 (rotated past 90°)
+  const rad = (angle * Math.PI) / 180;
+  const cosA = Math.cos(rad);
+  const sinA = Math.sin(rad);
+  const isBack = cosA < 0;
+  const scaleX = Math.max(0.04, Math.abs(cosA));
+
+  // Light from upper-left. As garment turns right (sinA>0), shadow moves left→right on visible face.
+  // When looking at back face, lighting flips.
+  const rotDir = isBack ? -sinA : sinA; // +1 = lit right, -1 = lit left
+  const shadeX1 = rotDir >= 0 ? '0' : '1';
+  const shadeX2 = rotDir >= 0 ? '1' : '0';
+  const lightX1 = rotDir >= 0 ? '1' : '0';
+  const lightX2 = rotDir >= 0 ? '0' : '1';
+  const shadeMax = (fabric === 'velvet' ? 0.38 : 0.22) + Math.abs(sinA) * 0.18;
+  const lightMax = (fabric === 'silk' ? 0.38 : 0.14) * (1 - Math.abs(sinA) * 0.5);
+
+  const bodyPath = `M 110 80 Q 100 90 105 110 L 100 160 Q 92 220 88 290 Q 84 380 80 470 Q 78 540 76 580 L 224 580 Q 222 540 220 470 Q 216 380 212 290 Q 208 220 200 160 L 195 110 Q 200 90 190 80 Q 175 78 150 78 Q 125 78 110 80 Z`;
+  const lightTrimPath = rotDir >= 0
+    ? `M 190 80 Q 200 90 195 110 L 200 160 Q 208 220 212 290 Q 216 380 220 470 Q 222 540 224 580 L 185 580 L 187 80 Z`
+    : `M 110 80 Q 100 90 105 110 L 100 160 Q 92 220 88 290 Q 84 380 80 470 Q 78 540 76 580 L 115 580 L 113 80 Z`;
+
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <div style={{
+        transform: `scale(${zoom}) scaleX(${scaleX})`,
+        transition: 'transform 0.35s ease',
+        transformOrigin: 'center center',
+      }}>
+        <svg viewBox="0 0 300 600" width="380" height="640" style={{ filter: 'drop-shadow(0 30px 40px rgba(31,27,23,0.18))' }}>
+          <defs>
+            <linearGradient id="dressFill" x1="0" y1="0" x2="0.3" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity="0.85" />
+              <stop offset="40%" stopColor={color} stopOpacity="1" />
+              <stop offset="100%" stopColor={color} stopOpacity="0.78" />
+            </linearGradient>
+            <linearGradient id="dressShade" x1={shadeX1} y1="0" x2={shadeX2} y2="0">
+              <stop offset="0%"  stopColor="#000" stopOpacity="0" />
+              <stop offset="45%" stopColor="#000" stopOpacity="0" />
+              <stop offset="100%" stopColor="#000" stopOpacity={shadeMax} />
+            </linearGradient>
+            <linearGradient id="dressLight" x1={lightX1} y1="0" x2={lightX2} y2="0">
+              <stop offset="0%"  stopColor="#fff" stopOpacity={lightMax} />
+              <stop offset="35%" stopColor="#fff" stopOpacity="0" />
+              <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <pattern id="linenWeave" patternUnits="userSpaceOnUse" width="4" height="4">
+              <rect width="4" height="4" fill={color} />
+              <path d="M 0 2 L 4 2" stroke="#000" strokeOpacity="0.1" strokeWidth="0.5" />
+              <path d="M 2 0 L 2 4" stroke="#000" strokeOpacity="0.06" strokeWidth="0.5" />
+            </pattern>
+          </defs>
+          {/* Mannequin head shadow */}
+          <ellipse cx="150" cy="32" rx="22" ry="26" fill="#1F1B17" opacity="0.08" />
+          {/* Dress body */}
+          <path d={bodyPath}
+            fill={fabric === 'linen' ? 'url(#linenWeave)' : 'url(#dressFill)'}
+            stroke="#1F1B17" strokeOpacity="0.18" strokeWidth="0.6"
+          />
+          {/* Front details (cowl + straps) — hidden on back face */}
+          {!isBack && <>
+            <path d="M 120 84 Q 150 100 180 84 Q 168 96 150 102 Q 132 96 120 84 Z" fill="#000" opacity="0.18" />
+            <path d="M 122 80 Q 130 60 138 56" fill="none" stroke={color} strokeWidth="2.5" />
+            <path d="M 178 80 Q 170 60 162 56" fill="none" stroke={color} strokeWidth="2.5" />
+          </>}
+          {/* Back details — zipper seam */}
+          {isBack && <path d="M 150 82 L 150 300" stroke="#1F1B17" strokeOpacity="0.22" strokeWidth="1" strokeDasharray="3,4" />}
+          {/* Shading */}
+          <path d={bodyPath} fill="url(#dressShade)" />
+          {/* Highlight */}
+          <path d={lightTrimPath} fill="url(#dressLight)" />
+          {/* Bias drape lines */}
+          {[120, 180, 280, 380, 480].map((y, i) => (
+            <path key={i} d={`M ${88 + i * 2} ${y} Q 150 ${y + 8} ${212 - i * 2} ${y}`} stroke="#000" strokeOpacity="0.07" strokeWidth="0.6" fill="none" />
+          ))}
+          {/* Hem shadow */}
+          <ellipse cx="150" cy="585" rx="80" ry="6" fill="#000" opacity="0.15" />
+        </svg>
+      </div>
+      {/* Studio floor seam */}
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-ink/10" />
+    </div>
+  );
+}
+
+function RevisionModal({ onClose, onSubmit }) {
+  const [note, setNote] = useState('');
+  return (
+    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-ink/40 backdrop-blur-sm" onClick={onClose}>
+      <Card className="w-[560px] p-8" onClick={(e) => e.stopPropagation()}>
+        <Eyebrow>Request revision</Eyebrow>
+        <Display className="text-[28px] mt-2 leading-tight">What would you change?</Display>
+        <p className="text-[13px] text-ash mt-3">Be specific or impressionistic — both work. Lucie will re-render within 24 hours.</p>
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={5}
+          placeholder="e.g. The cowl is sitting a touch high. Can we drop it 2 inches and soften the gather?"
+          className="mt-5 w-full bg-paper border border-line px-4 py-3 text-[14px] focus:outline-none focus:border-ink resize-none"
+        />
+        <div className="mt-4 flex items-center gap-2 text-[12px] text-ash">
+          <Icon name="paperclip" size={13} /> Attach a sketch or reference (optional)
+        </div>
+        <div className="mt-6 flex items-center justify-end gap-3">
+          <Button kind="ghost" onClick={onClose}>Cancel</Button>
+          <Button kind="accent" onClick={onSubmit} iconRight="send" disabled={note.length < 4}>Send to designer</Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+window.CustomerDesign = CustomerDesign;
+
+
+/* Customer Step 4: Tailor bids. */
+
+function CustomerBids() {
+  const app = useApp();
+  const [selected, setSelected] = useState(null);
+  const { loading, label, run } = useMockedAction();
+
+  const proceed = () => {
+    if (!selected) return;
+    run('Funding escrow and notifying tailor…', () => app.go('customer', 'production'));
+  };
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <LoaderOverlay visible={loading} label={label} />
+
+      <div className="flex items-end justify-between mb-10">
+        <div>
+          <Eyebrow className="mb-3">Step 04 · Tailor bids · 3 received in 18 hours</Eyebrow>
+          <Display className="text-[44px] leading-[1.05]">Three vetted tailors,<br/>three honest quotes.</Display>
+          <p className="mt-4 text-[14px] text-ash max-w-[520px]">
+            Tailors bid blind on the design. Each one has been quality-checked through three test garments before they reach you.
+          </p>
+        </div>
+        <div className="relative">
+          <Pill kind="outline" className="mb-3"><Icon name="check-circle-2" size={11} />Design approved 2 hours ago</Pill>
+          <Annot visible={app.tips} x={-260} y={20} arrow="right" w={240}>
+            Three bids instead of one keeps tailors honest and gives the customer agency without overwhelming them.
+          </Annot>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-12 gap-5">
+        {window.AT.TAILORS.map((t, i) => {
+          const total = t.materials + t.labor + t.platform + t.shipping;
+          const isSel = selected === t.id;
+          return (
+            <Card key={t.id} className={`col-span-4 p-0 overflow-hidden transition-all ${isSel ? 'border-ink shadow-[0_18px_40px_-20px_rgba(31,27,23,0.4)]' : ''}`}>
+              {/* Portfolio strip */}
+              <div className="grid grid-cols-4 gap-px bg-line">
+                {t.portfolio.map((p, j) => (
+                  <EdImage key={j} src={p} ratio={1} />
+                ))}
+              </div>
+
+              <div className="p-6">
+                <div className="flex items-start gap-3">
+                  <EdImage src={t.avatar} className="w-11 h-11 rounded-full flex-none" />
+                  <div className="flex-1">
+                    <div className="font-display text-[20px] leading-tight">{t.name}</div>
+                    <div className="text-[11px] text-ash mt-0.5 flex items-center gap-1.5"><Icon name="map-pin" size={11} />{t.city}</div>
+                  </div>
+                  {i === 0 && <Pill kind="clay">Featured</Pill>}
+                </div>
+
+                <div className="mt-4 flex items-center gap-1 text-[12px]">
+                  <Icon name="star" size={12} className="text-clay" />
+                  <span className="font-medium num">{t.rating}</span>
+                  <span className="text-ash">· {t.reviews} commissions</span>
+                </div>
+
+                <p className="mt-3 text-[12.5px] text-ash leading-relaxed italic border-l-2 border-clay pl-3">
+                  "{t.note}"
+                </p>
+
+                <div className="mt-5 pt-4 border-t border-line space-y-2 text-[13px]">
+                  <Row label="Specialty"  value={t.specialty} />
+                  <Row label="Delivery"   value={t.delivery} muted />
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-line space-y-1.5 text-[13px]">
+                  <Eyebrow className="mb-2">Itemized quote</Eyebrow>
+                  <PriceRow label="Materials"      value={t.materials} />
+                  <PriceRow label="Labor"          value={t.labor} />
+                  <PriceRow label="Platform · 12%" value={t.platform} small />
+                  <PriceRow label="Shipping"       value={t.shipping} small />
+                  <div className="pt-2 mt-2 border-t border-line flex items-baseline justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ash">Total</span>
+                    <span className="font-display text-[26px] num">${total}</span>
+                  </div>
+                </div>
+
+                <Button
+                  kind={isSel ? 'primary' : 'outline'}
+                  size="lg"
+                  className="w-full mt-5"
+                  icon={isSel ? 'check' : undefined}
+                  onClick={() => setSelected(t.id)}
+                >
+                  {isSel ? 'Selected' : 'Choose this tailor'}
+                </Button>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Trust band */}
+      <div className="mt-12 grid grid-cols-4 gap-5">
+        {[
+          { i: 'shield-check', t: 'Escrow held',     d: 'Funds release only after your 7-day inspection window.' },
+          { i: 'rotate-cw',    t: 'Free alterations', d: 'One round of fit corrections at the tailor\'s cost.' },
+          { i: 'eye',          t: 'Mid-build fitting', d: 'Optional 15-min video call before final stitching.' },
+          { i: 'package',      t: 'Tracked shipping', d: 'Insured against transit damage up to total order value.' },
+        ].map((b, i) => (
+          <div key={i} className="flex items-start gap-3 py-4 border-t border-line">
+            <Icon name={b.i} size={18} className="text-clay flex-none mt-0.5" />
+            <div>
+              <div className="text-[13px] font-medium">{b.t}</div>
+              <div className="text-[12px] text-ash leading-snug mt-0.5">{b.d}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <ScreenFooter
+        left={selected ? <span>You're choosing <span className="font-medium text-ink">{window.AT.TAILORS.find(t => t.id === selected)?.name}</span>. Full payment will be held in escrow.</span> : <span>Select a tailor to proceed. You can chat with any of them before deciding.</span>}
+        secondary="Back to design"
+        primary={selected ? "Fund escrow and start production" : "Select a tailor first"}
+        onPrimary={proceed}
+        onSecondary={() => app.go('customer', 'design')}
+      />
+    </div>
+  );
+}
+
+function Row({ label, value, muted }) {
+  return (
+    <div className="flex justify-between">
+      <span className="text-ash">{label}</span>
+      <span className={muted ? 'text-ash' : 'font-medium'}>{value}</span>
+    </div>
+  );
+}
+function PriceRow({ label, value, small }) {
+  return (
+    <div className="flex justify-between items-baseline">
+      <span className={`${small ? 'text-mute text-[12px]' : 'text-ash'}`}>{label}</span>
+      <span className={`num ${small ? 'text-mute text-[12px]' : ''}`}>${value}</span>
+    </div>
+  );
+}
+
+window.CustomerBids = CustomerBids;
+
+
+/* Customer Step 5: Escrow + production tracker + messaging. */
+
+function CustomerProduction() {
+  const app = useApp();
+  const [stepIdx, setStepIdx] = useState(2); // first virtual fitting in progress
+  const [thread, setThread] = useState(0); // 0=mira (tailor), 1=lucie (designer)
+  const [draft, setDraft] = useState('');
+  const [messages, setMessages] = useState({
+    0: [
+      { who: 'mira',  body: 'Silk arrived from B&J yesterday. Cutting tomorrow morning — I\'ll send a photo of the lay-out.', at: 'Mon 9:14am' },
+      { who: 'you',   body: 'Thank you Mira. Can you confirm the cowl drape from yesterday\'s render?', at: 'Mon 9:22am' },
+      { who: 'mira',  body: 'Confirmed. I\'ll baste the cowl first so we can adjust during the fitting call if needed.', at: 'Mon 9:25am' },
+    ],
+    1: [
+      { who: 'lucie', body: 'Reminder: your first virtual fitting is Thursday at 4pm Paris time. 15 minutes. You\'ll wear the basted dress and we\'ll see the cowl in motion.', at: 'Tue 11:02am' },
+    ]
+  });
+  const { loading, label, run } = useMockedAction();
+
+  const advance = () => run('Updating milestone…', () => setStepIdx(i => Math.min(i + 1, window.AT.PRODUCTION_MILESTONES.length)));
+
+  const send = () => {
+    if (!draft.trim()) return;
+    setMessages(m => ({ ...m, [thread]: [...m[thread], { who: 'you', body: draft, at: 'Now' }] }));
+    setDraft('');
+  };
+
+  const proceedToDelivery = () => {
+    if (stepIdx < window.AT.PRODUCTION_MILESTONES.length) {
+      run('Marking as delivered…', () => { setStepIdx(window.AT.PRODUCTION_MILESTONES.length); app.go('customer', 'delivery'); });
+    } else {
+      app.go('customer', 'delivery');
+    }
+  };
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <LoaderOverlay visible={loading} label={label} />
+
+      <div className="flex items-end justify-between mb-10">
+        <div>
+          <Eyebrow className="mb-3">Step 05 · In production · Order #PRJ-2086</Eyebrow>
+          <Display className="text-[44px] leading-[1.05]">$726 in escrow.<br/>Stitching in Brooklyn.</Display>
+        </div>
+        <div className="flex items-center gap-3">
+          <Pill kind="sage"><Icon name="lock" size={11} />Escrow funded · $726.00</Pill>
+          <Pill kind="outline"><Icon name="calendar" size={11} />Est. delivery Apr 28 – May 2</Pill>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-12 gap-6">
+        {/* Production tracker */}
+        <div className="col-span-8">
+          <Card className="p-8">
+            <div className="flex items-baseline justify-between mb-6">
+              <div>
+                <Eyebrow>Production milestones</Eyebrow>
+                <div className="font-display text-[26px] mt-1">Step {Math.min(stepIdx + 1, 6)} of 6 — <span className="text-clay">{window.AT.PRODUCTION_MILESTONES[Math.min(stepIdx, 5)].label}</span></div>
+              </div>
+              <Button kind="outline" size="sm" icon="play" onClick={advance} disabled={stepIdx >= window.AT.PRODUCTION_MILESTONES.length}>
+                Advance milestone (demo)
+              </Button>
+            </div>
+
+            <div className="relative mt-8">
+              {/* Track line */}
+              <div className="absolute left-[14px] top-3 bottom-3 w-px bg-line" />
+              <div className="absolute left-[14px] top-3 w-px bg-clay transition-all duration-700" style={{ height: `${(stepIdx / (window.AT.PRODUCTION_MILESTONES.length - 1)) * 100}%` }} />
+
+              <ol className="space-y-6">
+                {window.AT.PRODUCTION_MILESTONES.map((m, i) => {
+                  const done = i < stepIdx;
+                  const active = i === stepIdx;
+                  return (
+                    <li key={m.id} className="relative pl-12">
+                      <div className={`absolute left-0 top-0 w-7 h-7 rounded-full flex items-center justify-center border-2 transition-all ${
+                        done ? 'bg-clay border-clay text-bone' :
+                        active ? 'bg-bone border-clay ring-4 ring-clay/15' :
+                                 'bg-bone border-line'
+                      }`}>
+                        {done ? <Icon name="check" size={12} /> : <div className={`w-2 h-2 rounded-full ${active ? 'bg-clay' : 'bg-line'}`} />}
+                      </div>
+                      <div className="flex items-baseline justify-between">
+                        <div className={`font-display text-[18px] ${active ? 'text-ink' : done ? 'text-ash' : 'text-mute'}`}>{m.label}</div>
+                        {done && <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-mute">Completed</div>}
+                        {active && <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-clay">In progress</div>}
+                      </div>
+                      <div className={`text-[12.5px] mt-1 ${active || done ? 'text-ash' : 'text-mute'}`}>{m.hint}</div>
+                      {m.id === 'fit' && active && (
+                        <div className="mt-3 inline-flex items-center gap-2 bg-cream px-3 py-2 text-[12px]">
+                          <Icon name="video" size={13} className="text-clay" />
+                          Fitting call · Thu Apr 18 · 4:00pm Paris
+                          <button className="ml-3 font-medium underline underline-offset-2">Join call</button>
+                          <button className="text-ash hover:text-ink">Reschedule</button>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </Card>
+
+          {/* Guarantees */}
+          <div className="mt-5 grid grid-cols-3 gap-4">
+            <GuaranteeCard
+              icon="shield-check" title="7-day inspection"
+              body="Funds release only after delivery + 7 days. Open a dispute any time before that."
+            />
+            <GuaranteeCard
+              icon="ruler" title="Adjustment guarantee"
+              body="One free round of alterations at the tailor's cost if the fit is off."
+            />
+            <GuaranteeCard
+              icon="undo-2" title="Full refund window"
+              body="If we can't make it right, we refund the entire commission — labor included."
+            />
+          </div>
+        </div>
+
+        {/* Messaging thread */}
+        <div className="col-span-4">
+          <Card className="overflow-hidden">
+            <div className="px-5 pt-5">
+              <Eyebrow>In-project messaging</Eyebrow>
+              <div className="mt-3 flex gap-1 p-1 bg-cream rounded-full border border-line">
+                <button onClick={() => setThread(0)} className={`flex-1 h-8 text-[12px] font-medium rounded-full transition-colors ${thread === 0 ? 'bg-ink text-bone' : 'text-ash'}`}>
+                  Tailor · Mira
+                </button>
+                <button onClick={() => setThread(1)} className={`flex-1 h-8 text-[12px] font-medium rounded-full transition-colors ${thread === 1 ? 'bg-ink text-bone' : 'text-ash'}`}>
+                  Designer · Lucie
+                </button>
+              </div>
+            </div>
+
+            <div className="px-5 py-4 max-h-[420px] overflow-y-auto no-scrollbar space-y-3">
+              {messages[thread].map((m, i) => (
+                <div key={i} className={`flex gap-2 ${m.who === 'you' ? 'flex-row-reverse' : ''}`}>
+                  <EdImage src={m.who === 'you' ? 'av3' : m.who === 'mira' ? 'av4' : 'av2'} className="w-7 h-7 rounded-full flex-none" />
+                  <div className={`max-w-[80%] ${m.who === 'you' ? 'text-right' : ''}`}>
+                    <div className={`px-3 py-2 text-[12.5px] leading-relaxed ${m.who === 'you' ? 'bg-ink text-bone' : 'bg-cream text-ink'}`}>
+                      {m.body}
+                    </div>
+                    <div className="text-[10px] text-mute mt-1 font-mono">{m.at}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-line p-3 flex items-center gap-2">
+              <button className="w-8 h-8 rounded-full hover:bg-cream flex items-center justify-center"><Icon name="paperclip" size={14} /></button>
+              <input
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && send()}
+                placeholder={`Message ${thread === 0 ? 'Mira' : 'Lucie'}…`}
+                className="flex-1 bg-transparent text-[13px] focus:outline-none"
+              />
+              <button onClick={send} className="w-8 h-8 rounded-full bg-clay text-bone flex items-center justify-center hover:bg-clayhi"><Icon name="send" size={13} /></button>
+            </div>
+          </Card>
+
+          <Card className="mt-5 p-5">
+            <Eyebrow className="mb-3">Order summary</Eyebrow>
+            <div className="flex items-start gap-3">
+              <div className="w-16 h-20 bg-clay/20 flex items-center justify-center">
+                <svg viewBox="0 0 40 60" width="32" height="48">
+                  <path d="M 10 8 Q 8 12 10 18 L 8 48 L 32 48 L 30 18 Q 32 12 30 8 Q 25 6 20 6 Q 15 6 10 8 Z" fill="#C66B4A" />
+                </svg>
+              </div>
+              <div>
+                <div className="font-display text-[16px] leading-tight">Bias-cut silk slip</div>
+                <div className="text-[11px] text-ash mt-1">Clay · silk charmeuse · size custom</div>
+                <div className="text-[11px] text-ash">By Mira Adesanya, Brooklyn</div>
+              </div>
+            </div>
+            <div className="mt-4 pt-3 border-t border-line text-[12px] space-y-1">
+              <Row label="Subtotal"  value="$704" />
+              <Row label="Shipping"  value="$22" />
+              <div className="pt-2 mt-2 border-t border-line/60 flex justify-between">
+                <span className="font-medium">In escrow</span>
+                <span className="font-display text-[20px] num">$726</span>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      <ScreenFooter
+        left={<span>Order is in production. You'll be notified when each milestone advances.</span>}
+        secondary="Open dispute"
+        primary={stepIdx >= window.AT.PRODUCTION_MILESTONES.length - 1 ? "It's arrived — open delivery" : "Skip to delivery (demo)"}
+        onPrimary={proceedToDelivery}
+      />
+    </div>
+  );
+}
+
+function GuaranteeCard({ icon, title, body }) {
+  return (
+    <Card className="p-5">
+      <Icon name={icon} size={20} className="text-clay" />
+      <div className="font-display text-[16px] mt-3 leading-tight">{title}</div>
+      <div className="text-[12px] text-ash mt-1.5 leading-snug">{body}</div>
+    </Card>
+  );
+}
+
+window.CustomerProduction = CustomerProduction;
+
+
+/* Customer Step 6: Delivery + review. */
+
+function CustomerDelivery() {
+  const app = useApp();
+  const [tab, setTab] = useState('unbox');  // unbox | review
+  const [ratings, setRatings] = useState({ design: 5, tailoring: 5, overall: 5 });
+  const [reviewBody, setReviewBody] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const { loading, label, run } = useMockedAction();
+
+  const submit = () => run('Publishing review and releasing escrow…', () => setSubmitted(true));
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <LoaderOverlay visible={loading} label={label} />
+
+      <div className="flex items-end justify-between mb-10">
+        <div>
+          <Eyebrow className="mb-3">Step 06 · Delivered Apr 28 · 7-day inspection window open</Eyebrow>
+          <Display className="text-[44px] leading-[1.05]">It arrived.<br/>How does it feel?</Display>
+        </div>
+        <div className="flex gap-1 p-1 bg-cream rounded-full border border-line">
+          <button onClick={() => setTab('unbox')} className={`px-5 h-9 text-[12px] font-medium rounded-full ${tab === 'unbox' ? 'bg-ink text-bone' : 'text-ash'}`}>Unboxing & care</button>
+          <button onClick={() => setTab('review')} className={`px-5 h-9 text-[12px] font-medium rounded-full ${tab === 'review' ? 'bg-ink text-bone' : 'text-ash'}`}>Leave a review</button>
+        </div>
+      </div>
+
+      {tab === 'unbox' ? (
+        <div className="grid grid-cols-12 gap-6">
+          {/* Hero photo */}
+          <div className="col-span-7">
+            <EdImage src="hero2" ratio={4/5} label="unboxing — customer photo placeholder" />
+            <div className="mt-3 flex items-center justify-between text-[11px] text-ash font-mono uppercase tracking-[0.14em]">
+              <span>Drag your unboxing photo here</span>
+              <span>Optional · helps other customers</span>
+            </div>
+          </div>
+
+          {/* Care */}
+          <div className="col-span-5">
+            <Card className="p-6">
+              <Eyebrow>Care for silk charmeuse</Eyebrow>
+              <Display className="text-[24px] mt-2 leading-tight">Specific to your garment.</Display>
+              <p className="text-[12.5px] text-ash mt-3 leading-relaxed">
+                Mira hand-finished the seams and used a 19mm silk. Treat it like silk lingerie, not a cocktail dress.
+              </p>
+              <div className="mt-5 space-y-4">
+                <CareRow icon="droplets"   title="Wash"     body="Cold hand-wash, pH-neutral wool wash. No agitation. Five minutes max." />
+                <CareRow icon="wind"       title="Dry"      body="Roll in a clean towel to absorb. Lay flat in shade. Never tumble." />
+                <CareRow icon="flame"      title="Press"    body="Iron on silk setting (~290°F) on the reverse, light press. A pressing cloth helps." />
+                <CareRow icon="package-2"  title="Store"    body="On a padded hanger or folded with acid-free tissue. Avoid direct sunlight." />
+              </div>
+              <Button kind="outline" size="md" className="w-full mt-6" icon="download">Save care card as PDF</Button>
+            </Card>
+
+            <Card className="mt-5 p-6">
+              <Eyebrow className="mb-3">Inspection window</Eyebrow>
+              <div className="flex items-baseline justify-between">
+                <span className="font-display text-[26px]">6 days left</span>
+                <span className="text-[12px] text-ash">until escrow releases Apr 4</span>
+              </div>
+              <div className="mt-3 h-1.5 bg-line">
+                <div className="h-full bg-clay" style={{ width: '14%' }} />
+              </div>
+              <p className="mt-4 text-[12px] text-ash leading-relaxed">
+                If the fit needs work, request your one free alteration round before releasing escrow.
+              </p>
+              <Button kind="ghost" size="sm" className="mt-3" icon="ruler">Request alteration round</Button>
+            </Card>
+          </div>
+        </div>
+      ) : submitted ? (
+        <Card className="p-16 text-center max-w-[640px] mx-auto">
+          <div className="w-14 h-14 rounded-full bg-clay text-bone flex items-center justify-center mx-auto"><Icon name="check" size={20} /></div>
+          <Display className="text-[32px] mt-6">Thank you.</Display>
+          <p className="text-[14px] text-ash mt-3 max-w-[420px] mx-auto">Your review is live. Escrow has been released to Mira and Lucie. We'll save your body profile and design for any reorders.</p>
+          <div className="mt-8 flex items-center justify-center gap-3">
+            <Button kind="outline" icon="repeat-2">Reorder in a different color</Button>
+            <Button kind="accent" icon="share-2">Share this look</Button>
+          </div>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-12 gap-6">
+          <div className="col-span-5">
+            <EdImage src="ed1" ratio={4/5} label="final piece in context" />
+          </div>
+          <div className="col-span-7">
+            <Card className="p-8">
+              <Eyebrow className="mb-4">Rate the experience</Eyebrow>
+              <div className="space-y-6">
+                <StarRow label="Design"          subtitle="Lucie Marchetti · Milan"  value={ratings.design}    onChange={v => setRatings(r => ({ ...r, design: v }))} />
+                <StarRow label="Tailoring quality" subtitle="Mira Adesanya · Brooklyn" value={ratings.tailoring} onChange={v => setRatings(r => ({ ...r, tailoring: v }))} />
+                <StarRow label="Overall experience" subtitle="Khallagh"               value={ratings.overall}   onChange={v => setRatings(r => ({ ...r, overall: v }))} />
+              </div>
+
+              <div className="mt-8 pt-6 border-t border-line">
+                <Eyebrow className="mb-3">Words for future customers</Eyebrow>
+                <textarea
+                  value={reviewBody} onChange={(e) => setReviewBody(e.target.value)} rows={4}
+                  placeholder="What surprised you? What would you do differently?"
+                  className="w-full bg-paper border border-line px-4 py-3 text-[14px] focus:outline-none focus:border-ink resize-none"
+                />
+                <div className="mt-3 flex items-center gap-2 text-[11px] text-ash">
+                  <button className="px-3 h-7 border border-line rounded-full hover:border-ink">Photo</button>
+                  <button className="px-3 h-7 border border-line rounded-full hover:border-ink">Public</button>
+                  <button className="px-3 h-7 border border-line rounded-full hover:border-ink">Anonymous</button>
+                </div>
+              </div>
+
+              <div className="mt-8 flex items-center justify-end gap-3">
+                <Button kind="ghost">Skip</Button>
+                <Button kind="accent" iconRight="send" onClick={submit}>Publish review · release escrow</Button>
+              </div>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      <ScreenFooter
+        left={submitted ? <span>Project complete · saved to your closet.</span> : <span>Once you publish your review, escrow releases to the tailor and designer.</span>}
+        secondary="Back to production"
+        primary="Start a new project"
+        onPrimary={() => app.go('customer', 'landing')}
+        onSecondary={() => app.go('customer', 'production')}
+      />
+    </div>
+  );
+}
+
+function CareRow({ icon, title, body }) {
+  return (
+    <div className="flex items-start gap-3">
+      <div className="w-8 h-8 rounded-full bg-cream flex items-center justify-center flex-none"><Icon name={icon} size={13} /></div>
+      <div className="flex-1">
+        <div className="text-[13px] font-medium">{title}</div>
+        <div className="text-[12px] text-ash leading-snug">{body}</div>
+      </div>
+    </div>
+  );
+}
+
+function StarRow({ label, subtitle, value, onChange }) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between">
+        <div>
+          <div className="font-display text-[18px]">{label}</div>
+          <div className="text-[11px] text-ash">{subtitle}</div>
+        </div>
+        <div className="flex items-center gap-1">
+          {[1,2,3,4,5].map(i => (
+            <button key={i} onClick={() => onChange(i)}>
+              <Icon name="star" size={22} className={i <= value ? 'text-clay' : 'text-line'} />
+            </button>
+          ))}
+          <span className="ml-3 font-mono text-[12px] num w-8 text-right text-ash">{value.toFixed(1)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+window.CustomerDelivery = CustomerDelivery;
+
+
+/* Designer screen 1: Project queue. */
+
+function DesignerQueue() {
+  const app = useApp();
+  const [filter, setFilter] = useState('all');
+  const [pickedId, setPickedId] = useState(null);
+  const { loading, label, run } = useMockedAction();
+
+  const filtered = window.AT.DESIGNER_QUEUE.filter(q => {
+    if (filter === 'all') return true;
+    if (filter === 'new') return q.status === 'New';
+    if (filter === 'active') return q.status === 'In progress';
+    if (filter === 'rev') return q.status === 'Revisions';
+    return true;
+  });
+
+  const pickUp = (q) => run('Opening 3D workspace for ' + q.customer + '…', () => {
+    setPickedId(q.id);
+    app.go('designer', 'workspace');
+  });
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <LoaderOverlay visible={loading} label={label} />
+
+      <div className="flex items-end justify-between mb-10">
+        <div>
+          <Eyebrow className="mb-3">Designer · Lucie Marchetti · Milan studio</Eyebrow>
+          <Display className="text-[44px] leading-[1.05]">12 briefs waiting<br/>for your eye today.</Display>
+        </div>
+        <div className="flex items-center gap-6">
+          <StatPill label="Avg. response"  value="6.2h" trend="0.4h faster" />
+          <StatPill label="Active projects" value="7" trend="3 awaiting you" />
+          <StatPill label="This week"      value="$3,420" trend="+22% vs avg" />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 mb-6">
+        {[
+          { id: 'all',    label: 'All projects', n: window.AT.DESIGNER_QUEUE.length },
+          { id: 'new',    label: 'New',          n: 1 },
+          { id: 'active', label: 'In progress',  n: 1 },
+          { id: 'rev',    label: 'Revisions',    n: 1 },
+        ].map(f => (
+          <button key={f.id} onClick={() => setFilter(f.id)}
+            className={`px-4 h-9 text-[12px] font-medium rounded-full border transition-colors ${filter === f.id ? 'bg-ink text-bone border-ink' : 'border-line text-ash hover:border-ink hover:text-ink'}`}>
+            {f.label} <span className="ml-1 text-mute num">({f.n})</span>
+          </button>
+        ))}
+        <div className="ml-auto flex items-center gap-2">
+          <button className="w-9 h-9 rounded-full border border-line flex items-center justify-center hover:border-ink"><Icon name="search" size={14} /></button>
+          <button className="w-9 h-9 rounded-full border border-line flex items-center justify-center hover:border-ink"><Icon name="sliders-horizontal" size={14} /></button>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {filtered.map((q, i) => (
+          <Card key={q.id} className="p-6 hover:border-ink transition-colors">
+            <div className="grid grid-cols-12 gap-6 items-start">
+              {/* Refs */}
+              <div className="col-span-2 grid grid-cols-2 gap-1">
+                {q.refs.map((r, j) => <EdImage key={j} src={r} ratio={1} />)}
+              </div>
+
+              {/* Brief */}
+              <div className="col-span-6">
+                <div className="flex items-center gap-2 mb-1">
+                  <Pill kind={q.status === 'New' ? 'clay' : q.status === 'Revisions' ? 'outline' : 'sage'}>{q.status}</Pill>
+                  <span className="text-[11px] text-ash font-mono uppercase tracking-[0.12em]">Submitted {q.age} ago</span>
+                </div>
+                <div className="flex items-baseline gap-3">
+                  <Display className="text-[24px] leading-tight">{q.customer}</Display>
+                  <span className="text-[12px] text-ash">· {q.city}</span>
+                </div>
+                <p className="mt-2 text-[13.5px] text-ash leading-relaxed max-w-[520px]">{q.brief}</p>
+                <div className="mt-3 flex items-center gap-2">
+                  <Pill kind="outline"><Icon name="calendar" size={11} />{q.occasion}</Pill>
+                  <Pill kind="outline"><Icon name="layers" size={11} />{q.fabric}</Pill>
+                </div>
+              </div>
+
+              {/* Budget + action */}
+              <div className="col-span-4 flex flex-col items-end">
+                <Eyebrow>Budget</Eyebrow>
+                <div className="font-display text-[24px] mt-1 num">{q.budget}</div>
+                <div className="text-[11px] text-ash mt-1">Designer fee: $12 per concept</div>
+                <div className="mt-4 flex items-center gap-2">
+                  <Button kind="ghost" size="sm" icon="message-circle">Ask a question</Button>
+                  <Button kind="primary" size="sm" iconRight="arrow-right" onClick={() => pickUp(q)}>
+                    {q.status === 'New' ? 'Pick up brief' : q.status === 'Revisions' ? 'View revision note' : 'Open workspace'}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <Annot visible={app.tips} x={20} y={500} arrow="left" w={240}>
+        Briefs surface reference images and budget first. Designers self-select projects — no auto-assignment, no chained queue.
+      </Annot>
+    </div>
+  );
+}
+
+function StatPill({ label, value, trend }) {
+  return (
+    <div className="text-right">
+      <Eyebrow>{label}</Eyebrow>
+      <div className="font-display text-[26px] num leading-tight mt-0.5">{value}</div>
+      <div className="text-[10px] text-ash">{trend}</div>
+    </div>
+  );
+}
+
+window.DesignerQueue = DesignerQueue;
+
+
+/* Designer screen 2: 3D modeling workspace with AI co-pilot. */
+
+function DesignerWorkspace() {
+  const app = useApp();
+  const [prompt, setPrompt] = useState('Lower the cowl by 2cm; soften the gather. Lengthen hem to floor.');
+  const [hist, setHist] = useState([
+    { who: 'ai',  body: 'Base concept generated from brief. Bias slip, cowl neck, clay silk. Floor length, no slit.' },
+    { who: 'lucie', body: 'Cowl is a touch high. Drop 2cm, soften gather.' },
+    { who: 'ai',  body: 'Updated. Cowl now sits 4cm below collarbone, gather softened (12 → 7 folds).' },
+  ]);
+  const [color, setColor] = useState('#C66B4A');
+  const [handle, setHandle] = useState(null);
+  const [thinking, setThinking] = useState(false);
+  const [angle, setAngle] = useState(15);
+  const [activeTool, setActiveTool] = useState('rotate-3d');
+  const dragRef = useRef(null);
+
+  const onCanvasMouseDown = (e) => {
+    if (activeTool !== 'rotate-3d') return;
+    dragRef.current = { startX: e.clientX, startAngle: angle };
+    const onMove = (ev) => {
+      const delta = ev.clientX - dragRef.current.startX;
+      setAngle(dragRef.current.startAngle + delta * 0.5);
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      dragRef.current = null;
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
+
+  const submit = () => {
+    if (!prompt.trim()) return;
+    const p = prompt;
+    setHist(h => [...h, { who: 'lucie', body: p }]);
+    setPrompt('');
+    setThinking(true);
+    setTimeout(() => {
+      setHist(h => [...h, { who: 'ai', body: 'Updated. Re-rendering — done. Side seam re-curved slightly to follow the gather change.' }]);
+      setThinking(false);
+    }, 1400);
+  };
+
+  return (
+    <div className="screen-enter">
+      <div className="max-w-[1280px] mx-auto px-10 pt-8 pb-4">
+        <div className="flex items-end justify-between mb-6">
+          <div>
+            <Eyebrow className="mb-2">Workspace · Anaïs L. · Paris · #PRJ-2086</Eyebrow>
+            <Display className="text-[36px] leading-[1.05]">Bias-cut silk slip · revision 1 of 2</Display>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button kind="ghost" size="sm" icon="arrow-left" onClick={() => app.go('designer', 'queue')}>Queue</Button>
+            <Button kind="outline" size="sm" icon="save">Save draft</Button>
+            <Button kind="accent"  size="sm" icon="send">Send to customer</Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-[1280px] mx-auto px-10 grid grid-cols-12 gap-5">
+        {/* Brief side */}
+        <div className="col-span-3">
+          <Card className="p-5">
+            <Eyebrow className="mb-3">Original brief</Eyebrow>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-1">
+                <EdImage src="ref1" ratio={1} />
+                <EdImage src="ref2" ratio={1} />
+              </div>
+              <p className="text-[13px] leading-relaxed text-ink">
+                "Long slip dress in clay or champagne silk. Cowl neck, bias cut, no slit. Not too 'wedding.' Like a Joan Didion essay."
+              </p>
+              <div className="pt-3 border-t border-line text-[12px] space-y-1.5">
+                <div className="flex justify-between"><span className="text-ash">Occasion</span><span>Sister's wedding</span></div>
+                <div className="flex justify-between"><span className="text-ash">Budget</span><span className="num">$540–$720</span></div>
+                <div className="flex justify-between"><span className="text-ash">Fabric</span><span>Silk</span></div>
+                <div className="flex justify-between"><span className="text-ash">Mood pins</span><span>2 pinned</span></div>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="mt-4 p-5">
+            <Eyebrow className="mb-3">Customer notes</Eyebrow>
+            <p className="text-[12px] text-ash italic border-l-2 border-clay pl-3 leading-relaxed">
+              "Cowl is a touch high in revision 0. Drop 2cm if you can — and softer drape, please."
+            </p>
+            <div className="mt-3 text-[11px] text-mute font-mono uppercase tracking-[0.12em]">Submitted 4 hours ago · rev 1 of 2</div>
+          </Card>
+        </div>
+
+        {/* 3D workspace */}
+        <div className="col-span-6">
+          <div
+            className="studio-bg border border-line relative overflow-hidden"
+            style={{ height: 640, cursor: activeTool === 'rotate-3d' ? 'ew-resize' : 'default' }}
+            onMouseDown={onCanvasMouseDown}
+          >
+            <GarmentRender color={color} fabric={'silk'} angle={angle} zoom={1.05} />
+
+            {/* Direct-manipulation handles overlay — hide while rotating */}
+            {activeTool !== 'rotate-3d' && [
+              { id: 'cowl',    x: 50, y: 18, label: 'Cowl depth' },
+              { id: 'waist',   x: 50, y: 50, label: 'Side seam' },
+              { id: 'hem',     x: 50, y: 90, label: 'Hem length' },
+              { id: 'strap',   x: 40, y: 12, label: 'Strap width' },
+            ].map(h => (
+              <button key={h.id} onClick={() => setHandle(h.id)}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 group`}
+                style={{ left: `${h.x}%`, top: `${h.y}%` }}
+              >
+                <div className={`w-3 h-3 rounded-full ring-2 transition-all ${handle === h.id ? 'bg-clay ring-clay/30 scale-150' : 'bg-bone ring-ink/40 hover:scale-125'}`} />
+                <div className={`absolute left-4 top-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-mono uppercase tracking-[0.12em] px-2 py-0.5 ${handle === h.id ? 'bg-ink text-bone' : 'bg-bone/80 text-ash'}`}>
+                  {h.label}
+                </div>
+              </button>
+            ))}
+
+            {/* Rotate hint */}
+            {activeTool === 'rotate-3d' && (
+              <div className="absolute bottom-14 left-1/2 -translate-x-1/2 text-[10px] font-mono uppercase tracking-[0.14em] text-ash/70 pointer-events-none">Drag to rotate</div>
+            )}
+
+            {/* Chrome */}
+            <div className="absolute top-4 left-4 flex items-center gap-2">
+              <Pill kind="ink"><Icon name="layers" size={11} />Mesh · 12,408 polys</Pill>
+              <Pill kind="outline" className="bg-bone"><Icon name="sparkles" size={11} />AI co-pilot active</Pill>
+            </div>
+            <div className="absolute top-4 right-4 flex items-center gap-1.5">
+              {['rotate-3d', 'move', 'scissors', 'ruler', 'eye'].map(i => (
+                <button key={i} onClick={() => setActiveTool(i)} className={`w-9 h-9 border flex items-center justify-center hover:border-ink transition-colors ${activeTool === i ? 'bg-ink text-bone border-ink' : 'bg-bone border-line'}`}><Icon name={i} size={14} /></button>
+              ))}
+            </div>
+
+            {/* Color */}
+            <div className="absolute bottom-4 right-4 flex items-center gap-2 bg-bone/95 backdrop-blur p-2 border border-line">
+              {['#C66B4A', '#D9C6A3', '#1F1B17', '#7B8A6E', '#EFE9DE'].map(c => (
+                <button key={c} onClick={() => setColor(c)} className={`w-6 h-6 rounded-full border ${color === c ? 'border-ink ring-2 ring-bone ring-offset-1 ring-offset-ink' : 'border-line'}`} style={{ backgroundColor: c }} />
+              ))}
+            </div>
+
+            {thinking && (
+              <div className="absolute inset-0 bg-bone/60 backdrop-blur-[1px] flex items-center justify-center">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="spinner" />
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ash">Re-rendering · 1.2s</div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Handle controls */}
+          {handle && (
+            <Card className="mt-3 p-4 flex items-center gap-4">
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">{handle}</div>
+              <input type="range" min="0" max="100" defaultValue="50" className="clay-slider flex-1" />
+              <div className="flex items-center gap-2">
+                <Button kind="ghost" size="sm">Reset</Button>
+                <Button kind="primary" size="sm">Bake change</Button>
+              </div>
+            </Card>
+          )}
+        </div>
+
+        {/* AI co-pilot */}
+        <div className="col-span-3">
+          <Card className="overflow-hidden h-[640px] flex flex-col">
+            <div className="px-5 pt-5">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-full bg-clay text-bone flex items-center justify-center"><Icon name="sparkles" size={12} /></div>
+                <div>
+                  <div className="text-[13px] font-medium">AI co-pilot</div>
+                  <div className="text-[10px] text-ash">Direct mesh + prompt control</div>
+                </div>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-3">
+              {hist.map((m, i) => (
+                <div key={i} className={`flex gap-2 ${m.who === 'lucie' ? 'flex-row-reverse' : ''}`}>
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-none text-[10px] ${m.who === 'lucie' ? 'bg-ink text-bone' : 'bg-clay text-bone'}`}>
+                    {m.who === 'lucie' ? 'L' : <Icon name="sparkles" size={10} />}
+                  </div>
+                  <div className={`max-w-[80%] ${m.who === 'lucie' ? 'text-right' : ''}`}>
+                    <div className={`px-3 py-2 text-[12px] leading-relaxed ${m.who === 'lucie' ? 'bg-ink text-bone' : 'bg-cream text-ink'}`}>
+                      {m.body}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {thinking && (
+                <div className="flex gap-2 items-center text-[11px] text-ash">
+                  <div className="w-6 h-6 rounded-full bg-clay text-bone flex items-center justify-center text-[10px]"><Icon name="sparkles" size={10} /></div>
+                  <div className="bg-cream px-3 py-2">Adjusting mesh…</div>
+                </div>
+              )}
+            </div>
+            <div className="border-t border-line p-3">
+              <textarea
+                value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
+                placeholder="Lower the cowl by 2cm, soften gather…"
+                className="w-full bg-transparent text-[12.5px] focus:outline-none resize-none"
+              />
+              <div className="flex items-center justify-between mt-1">
+                <div className="flex items-center gap-1">
+                  <button className="px-2 h-7 text-[11px] rounded-full border border-line text-ash hover:border-ink">Cowl ↓</button>
+                  <button className="px-2 h-7 text-[11px] rounded-full border border-line text-ash hover:border-ink">Hem +</button>
+                  <button className="px-2 h-7 text-[11px] rounded-full border border-line text-ash hover:border-ink">Drape</button>
+                </div>
+                <button onClick={submit} className="w-8 h-8 rounded-full bg-clay text-bone flex items-center justify-center hover:bg-clayhi"><Icon name="send" size={12} /></button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      <div className="h-16" />
+    </div>
+  );
+}
+
+window.DesignerWorkspace = DesignerWorkspace;
+
+
+/* Designer screen 3: Earnings & ratings. */
+
+function DesignerEarnings() {
+  const app = useApp();
+  const months = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
+  const earnings = [2140, 2680, 2420, 2980, 3120, 3460, 3420];
+  const max = Math.max(...earnings);
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <div className="flex items-end justify-between mb-10">
+        <div>
+          <Eyebrow className="mb-3">Designer studio · Lucie Marchetti</Eyebrow>
+          <Display className="text-[44px] leading-[1.05]">Earnings & ratings.</Display>
+          <p className="mt-3 text-[14px] text-ash">Rolling 7-month view. Payouts every Friday via Stripe Connect.</p>
+        </div>
+        <Button kind="outline" icon="download">Export statement</Button>
+      </div>
+
+      <div className="grid grid-cols-12 gap-5">
+        {/* Big number */}
+        <Card className="col-span-8 p-8">
+          <div className="flex items-start justify-between">
+            <div>
+              <Eyebrow>This year, gross</Eyebrow>
+              <div className="font-display text-[64px] leading-none mt-2 num">$20,220</div>
+              <div className="flex items-center gap-3 mt-3 text-[12px]">
+                <Pill kind="sage"><Icon name="trending-up" size={11} />+22% vs last year</Pill>
+                <span className="text-ash">Next payout · Friday Apr 19 · $1,820</span>
+              </div>
+            </div>
+            <div className="text-right">
+              <Eyebrow>Active projects</Eyebrow>
+              <div className="font-display text-[40px] leading-none mt-1 num">7</div>
+              <div className="text-[11px] text-mute mt-1">3 awaiting your eye</div>
+            </div>
+          </div>
+
+          {/* Bar chart */}
+          <div className="mt-10">
+            <div className="flex items-end h-[180px] gap-3 border-b border-line">
+              {earnings.map((v, i) => (
+                <div key={i} className="flex-1 flex flex-col items-center justify-end gap-2">
+                  <div className="font-mono text-[10px] text-ash num">{(v / 1000).toFixed(1)}k</div>
+                  <div className="w-full bg-cream relative" style={{ height: `${(v / max) * 140}px` }}>
+                    <div className="absolute inset-x-0 bottom-0 bg-clay" style={{ height: i === earnings.length - 1 ? '100%' : `${(v / max) * 80}%` }} />
+                  </div>
+                  <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-ash">{months[i]}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+
+        <Card className="col-span-4 p-8">
+          <Eyebrow>Your rating</Eyebrow>
+          <div className="flex items-baseline gap-3 mt-3">
+            <div className="font-display text-[64px] leading-none num">4.93</div>
+            <div className="text-[12px] text-ash">from 142 reviews</div>
+          </div>
+          <div className="mt-5 space-y-2">
+            {[
+              [5, 124],
+              [4, 14],
+              [3, 3],
+              [2, 1],
+              [1, 0],
+            ].map(([s, n]) => (
+              <div key={s} className="flex items-center gap-3 text-[12px]">
+                <div className="num w-3 text-ash">{s}</div>
+                <Icon name="star" size={11} className="text-clay" />
+                <div className="flex-1 h-1.5 bg-line"><div className="h-full bg-clay" style={{ width: `${(n / 142) * 100}%` }} /></div>
+                <div className="num w-8 text-right text-ash">{n}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 pt-6 border-t border-line">
+            <Eyebrow className="mb-3">Most cited words</Eyebrow>
+            <div className="flex flex-wrap gap-2">
+              {[
+                ['"got it on the first try"', 'lg'],
+                ['"listened"', 'md'],
+                ['"editorial"', 'md'],
+                ['"patient"', 'sm'],
+                ['"calm"', 'sm'],
+                ['"refined"', 'md'],
+                ['"surprised me"', 'sm'],
+              ].map(([w, s], i) => (
+                <span key={i} className={`px-3 py-1 bg-cream rounded-full font-display italic ${
+                  s === 'lg' ? 'text-[18px]' : s === 'md' ? 'text-[14px]' : 'text-[12px]'
+                }`}>{w}</span>
+              ))}
+            </div>
+          </div>
+        </Card>
+
+        {/* Recent projects table */}
+        <Card className="col-span-12 p-0 mt-2">
+          <div className="px-6 pt-6 pb-4 flex items-baseline justify-between">
+            <Eyebrow>Recent payouts</Eyebrow>
+            <div className="flex items-center gap-2 text-[11px] text-mute">
+              <button className="hover:text-ink">All</button> · <button className="hover:text-ink">Paid</button> · <button className="hover:text-ink">Pending</button>
+            </div>
+          </div>
+          <div className="grid grid-cols-12 px-6 py-2 border-y border-line bg-cream font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
+            <div className="col-span-3">Project</div>
+            <div className="col-span-3">Customer</div>
+            <div className="col-span-2">Status</div>
+            <div className="col-span-2">Concept fee</div>
+            <div className="col-span-2 text-right">Revenue share</div>
+          </div>
+          {[
+            { p: 'Bias-cut silk slip',   c: 'Anaïs L.',   s: 'In production', f: 12, r: 84.50 },
+            { p: 'Linen jumpsuit',       c: 'Theodora K.', s: 'Approved',      f: 12, r: 46.20 },
+            { p: 'Wool overcoat',        c: 'Jules M.',    s: 'Revision 1',    f: 12, r: 0 },
+            { p: 'Velvet wrap top',      c: 'Priya S.',    s: 'Awaiting cust.', f: 12, r: 28.40 },
+            { p: 'Pleated trouser suit', c: 'Imani O.',    s: 'Delivered',     f: 12, r: 132.00 },
+          ].map((row, i) => (
+            <div key={i} className="grid grid-cols-12 px-6 py-4 border-b border-line text-[13px] items-center">
+              <div className="col-span-3 font-medium">{row.p}</div>
+              <div className="col-span-3 text-ash">{row.c}</div>
+              <div className="col-span-2"><Pill kind={row.s === 'Delivered' ? 'sage' : row.s === 'Revision 1' ? 'outline' : 'default'}>{row.s}</Pill></div>
+              <div className="col-span-2 num">${row.f.toFixed(2)}</div>
+              <div className="col-span-2 text-right num font-medium">${row.r.toFixed(2)}</div>
+            </div>
+          ))}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+window.DesignerEarnings = DesignerEarnings;
+
+
+/* Tailor screen 1: Open projects feed (bid on). */
+
+function TailorFeed() {
+  const app = useApp();
+  const [bid, setBid] = useState(null);
+  const [bidsPlaced, setBidsPlaced] = useState([]);
+  const { loading, label, run } = useMockedAction();
+
+  const placeBid = (id) => run('Submitting your bid to Khallagh…', () => {
+    setBidsPlaced(p => [...p, id]);
+    setBid(null);
+  });
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <LoaderOverlay visible={loading} label={label} />
+
+      <div className="flex items-end justify-between mb-10">
+        <div>
+          <Eyebrow className="mb-3">Atelier Rivière · Montréal · Tailored coats & suiting</Eyebrow>
+          <Display className="text-[44px] leading-[1.05]">Open projects.<br/>Bid blind, win on craft.</Display>
+        </div>
+        <div className="flex items-center gap-6">
+          <StatPill label="Bids out"       value="3" trend="Avg. response 18h" />
+          <StatPill label="Win rate"       value="42%" trend="last 30 days" />
+          <StatPill label="Active orders"  value="2" trend="$1,420 in escrow" />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 mb-6">
+        {['Within my specialty', 'All open', 'Local pickup', 'Within 14 days', 'Saved'].map((f, i) => (
+          <button key={f} className={`px-4 h-9 text-[12px] font-medium rounded-full border ${i === 0 ? 'bg-ink text-bone border-ink' : 'border-line text-ash hover:border-ink hover:text-ink'}`}>{f}</button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-12 gap-5">
+        {window.AT.TAILOR_FEED.map((p, i) => {
+          const placed = bidsPlaced.includes(p.id);
+          return (
+            <Card key={p.id} className={`col-span-6 p-6 ${placed ? 'border-clay/50 bg-clay/[0.03]' : ''}`}>
+              <div className="flex items-start gap-4">
+                <div className="w-16 h-20 bg-cream flex items-center justify-center flex-none">
+                  <svg viewBox="0 0 40 60" width="32" height="48">
+                    <path d="M 10 8 Q 8 12 10 18 L 8 48 L 32 48 L 30 18 Q 32 12 30 8 Q 25 6 20 6 Q 15 6 10 8 Z" fill="#C66B4A" opacity="0.7" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Pill kind={p.heat === 'Hot' ? 'clay' : p.heat === 'Cooling' ? 'outline' : 'default'}>{p.heat}</Pill>
+                    <span className="text-[10px] text-ash font-mono uppercase tracking-[0.14em]">{p.deadline}</span>
+                  </div>
+                  <Display className="text-[22px] leading-tight">{p.title}</Display>
+                  <div className="text-[12px] text-ash mt-1">{p.customer} · {p.city}</div>
+                </div>
+                <div className="text-right">
+                  <Eyebrow>Budget</Eyebrow>
+                  <div className="font-display text-[20px] num mt-0.5">{p.budget}</div>
+                </div>
+              </div>
+
+              <div className="mt-5 pt-5 border-t border-line grid grid-cols-3 gap-3 text-[12px]">
+                <div>
+                  <Eyebrow className="mb-1">Fabric</Eyebrow>
+                  <div>{p.fabric}</div>
+                </div>
+                <div>
+                  <Eyebrow className="mb-1">Spec sheet</Eyebrow>
+                  <button className="text-ash hover:text-ink underline underline-offset-2 inline-flex items-center gap-1">View 14-pt measurements <Icon name="external-link" size={11} /></button>
+                </div>
+                <div>
+                  <Eyebrow className="mb-1">Ship to</Eyebrow>
+                  <div className="text-ash">{p.city} · est $34</div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center gap-2">
+                {placed ? (
+                  <Pill kind="sage"><Icon name="check" size={11} />Bid submitted · awaiting customer</Pill>
+                ) : (
+                  <>
+                    <Button kind="ghost" size="sm" icon="bookmark">Save</Button>
+                    <Button kind="outline" size="sm" icon="eye">View 3D design</Button>
+                    <Button kind="accent" size="sm" iconRight="arrow-right" onClick={() => setBid(p)} className="ml-auto">Place bid</Button>
+                  </>
+                )}
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      <Annot visible={app.tips} x={20} y={500} arrow="left" w={240}>
+        Tailors see the full 3D design and measurements before bidding — no surprise specs. Customer identity is masked until selected.
+      </Annot>
+
+      {bid && <BidModal project={bid} onClose={() => setBid(null)} onSubmit={() => placeBid(bid.id)} />}
+    </div>
+  );
+}
+
+function BidModal({ project, onClose, onSubmit }) {
+  const [materials, setMaterials] = useState(180);
+  const [labor, setLabor] = useState(300);
+  const [days, setDays] = useState(16);
+  const platform = Math.round((materials + labor) * 0.12);
+  const ship = 30;
+  const total = materials + labor + platform + ship;
+  return (
+    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-ink/40 backdrop-blur-sm" onClick={onClose}>
+      <Card className="w-[680px] p-8" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between">
+          <div>
+            <Eyebrow>Place bid · {project.title}</Eyebrow>
+            <Display className="text-[26px] mt-1 leading-tight">{project.customer} · {project.city}</Display>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 hover:bg-cream flex items-center justify-center"><Icon name="x" size={14} /></button>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-5">
+          <BidInput label="Materials"      value={materials} setValue={setMaterials} />
+          <BidInput label="Labor"          value={labor}     setValue={setLabor} />
+          <BidInput label="Delivery (days)" value={days}     setValue={setDays} unit="days" max={45} min={5} />
+          <div>
+            <Eyebrow className="mb-2">Platform fee · 12%</Eyebrow>
+            <div className="font-display text-[24px] num">${platform}</div>
+          </div>
+        </div>
+
+        <div className="mt-6 pt-5 border-t border-line">
+          <Eyebrow className="mb-2">Note to customer</Eyebrow>
+          <textarea rows={3} placeholder="Mention your specialty, fabric sourcing plan, or hand-finishing." className="w-full bg-paper border border-line px-4 py-3 text-[13px] focus:outline-none focus:border-ink resize-none" />
+        </div>
+
+        <div className="mt-6 flex items-baseline justify-between pt-5 border-t border-line">
+          <div>
+            <Eyebrow>Customer pays</Eyebrow>
+            <div className="font-display text-[40px] num">${total}</div>
+            <div className="text-[11px] text-ash mt-0.5">You receive ${materials + labor} after platform & shipping. Held in escrow until release.</div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button kind="ghost" onClick={onClose}>Cancel</Button>
+            <Button kind="accent" iconRight="send" onClick={onSubmit}>Submit bid</Button>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}
+function BidInput({ label, value, setValue, unit = '$', max = 4000, min = 0 }) {
+  return (
+    <div>
+      <Eyebrow className="mb-2">{label}</Eyebrow>
+      <div className="flex items-center gap-2 bg-paper border border-line px-3 h-11">
+        <span className="text-ash text-[12px]">{unit === '$' ? '$' : ''}</span>
+        <input type="number" value={value} onChange={(e) => setValue(+e.target.value || 0)} min={min} max={max} className="flex-1 bg-transparent focus:outline-none text-[16px] num" />
+        {unit !== '$' && <span className="text-ash text-[11px]">{unit}</span>}
+      </div>
+    </div>
+  );
+}
+
+window.TailorFeed = TailorFeed;
+
+
+/* Tailor screen 2: Active orders board with milestone advancement. */
+
+function TailorOrders() {
+  const app = useApp();
+  const [orders, setOrders] = useState([
+    {
+      id: 'o1', title: 'Bias-cut silk slip', customer: 'Anaïs L.', city: 'Paris',
+      total: 726, stepIdx: 2, due: 'Apr 28', heat: 'On track',
+      note: 'Cowl is basted. Confirm fitting Thu before final stitching.',
+    },
+    {
+      id: 'o2', title: 'Linen jumpsuit', customer: 'Theodora K.', city: 'London',
+      total: 412, stepIdx: 0, due: 'May 12', heat: 'New',
+      note: 'Belgian linen ordered. ETA Tuesday.',
+    },
+  ]);
+  const [openId, setOpenId] = useState('o1');
+  const [internalNote, setInternalNote] = useState('Cowl is basted. Confirm fitting Thu before final stitching.');
+  const { loading, label, run } = useMockedAction();
+
+  const open = orders.find(o => o.id === openId);
+  const advance = (id) => run('Advancing milestone & notifying customer…', () => {
+    setOrders(os => os.map(o => o.id === id ? { ...o, stepIdx: Math.min(o.stepIdx + 1, 6) } : o));
+  });
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <LoaderOverlay visible={loading} label={label} />
+
+      <div className="flex items-end justify-between mb-10">
+        <div>
+          <Eyebrow className="mb-3">Active orders · 2 in production · $1,138 in escrow</Eyebrow>
+          <Display className="text-[44px] leading-[1.05]">The bench, today.</Display>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button kind="ghost" icon="calendar">Week view</Button>
+          <Button kind="outline" icon="printer">Print run sheet</Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-12 gap-5">
+        {/* Order list */}
+        <div className="col-span-4 space-y-3">
+          {orders.map(o => (
+            <button key={o.id} onClick={() => { setOpenId(o.id); setInternalNote(o.note); }} className="block w-full text-left">
+              <Card className={`p-5 transition-all ${openId === o.id ? 'border-ink' : 'border-line hover:border-ash'}`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <Pill kind={o.heat === 'On track' ? 'sage' : 'clay'}>{o.heat}</Pill>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-ash">Due {o.due}</span>
+                </div>
+                <div className="font-display text-[18px] leading-tight">{o.title}</div>
+                <div className="text-[12px] text-ash mt-1">{o.customer} · {o.city}</div>
+                <div className="mt-3 flex items-center gap-1">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className={`flex-1 h-1 rounded-full ${i < o.stepIdx ? 'bg-clay' : i === o.stepIdx ? 'bg-clay/40' : 'bg-line'}`} />
+                  ))}
+                </div>
+                <div className="mt-2 flex items-baseline justify-between text-[11px]">
+                  <span className="text-ash">Step {o.stepIdx + 1} of 6 · {window.AT.PRODUCTION_MILESTONES[o.stepIdx]?.label}</span>
+                  <span className="font-display text-[14px] num">${o.total}</span>
+                </div>
+              </Card>
+            </button>
+          ))}
+
+          <Card className="p-5 border-dashed">
+            <div className="text-[12px] text-ash text-center">Pick up a new project from the <button onClick={() => app.go('tailor', 'feed')} className="underline underline-offset-2 text-ink">open bids feed</button></div>
+          </Card>
+        </div>
+
+        {/* Active order detail */}
+        {open && (
+          <div className="col-span-8">
+            <Card className="p-8">
+              <div className="flex items-start justify-between">
+                <div>
+                  <Eyebrow className="mb-2">Order detail · {open.id.toUpperCase()}</Eyebrow>
+                  <Display className="text-[28px] leading-tight">{open.title}</Display>
+                  <div className="text-[12px] text-ash mt-1">{open.customer} · {open.city} · Due {open.due}</div>
+                </div>
+                <Button kind="accent" size="sm" icon="check-circle" onClick={() => advance(open.id)}>
+                  Advance to "{window.AT.PRODUCTION_MILESTONES[Math.min(open.stepIdx + 1, 5)].label}"
+                </Button>
+              </div>
+
+              {/* Milestone tracker (mirrors customer view) */}
+              <div className="mt-8 relative">
+                <div className="absolute left-[14px] top-3 bottom-3 w-px bg-line" />
+                <div className="absolute left-[14px] top-3 w-px bg-clay" style={{ height: `${(open.stepIdx / 5) * 100}%` }} />
+                <ol className="space-y-4">
+                  {window.AT.PRODUCTION_MILESTONES.map((m, i) => {
+                    const done = i < open.stepIdx;
+                    const active = i === open.stepIdx;
+                    return (
+                      <li key={m.id} className="relative pl-12">
+                        <div className={`absolute left-0 top-0 w-7 h-7 rounded-full flex items-center justify-center border-2 ${
+                          done ? 'bg-clay border-clay text-bone' :
+                          active ? 'bg-bone border-clay ring-4 ring-clay/15' : 'bg-bone border-line'
+                        }`}>
+                          {done ? <Icon name="check" size={12} /> : <div className={`w-2 h-2 rounded-full ${active ? 'bg-clay' : 'bg-line'}`} />}
+                        </div>
+                        <div className="flex items-baseline justify-between">
+                          <div className={`font-display text-[16px] ${active || done ? 'text-ink' : 'text-mute'}`}>{m.label}</div>
+                          <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-mute">
+                            {done ? 'Done' : active ? 'You are here' : 'Pending'}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </Card>
+
+            <div className="grid grid-cols-2 gap-4 mt-4">
+              <Card className="p-6">
+                <Eyebrow className="mb-3">Internal notes · only your team sees this</Eyebrow>
+                <textarea
+                  value={internalNote} onChange={(e) => setInternalNote(e.target.value)}
+                  rows={4}
+                  className="w-full bg-paper border border-line px-3 py-2 text-[13px] focus:outline-none focus:border-ink resize-none"
+                />
+                <div className="text-[10px] text-mute mt-2 font-mono uppercase tracking-[0.12em]">Auto-saved · 3s ago</div>
+              </Card>
+
+              <Card className="p-6">
+                <Eyebrow className="mb-3">Customer's 14-pt profile</Eyebrow>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px]">
+                  {[
+                    ['Bust',         '34.5"'],
+                    ['Underbust',    '29.0"'],
+                    ['Waist',        '26.5"'],
+                    ['Hip',          '37.0"'],
+                    ['Shoulder',     '15.0"'],
+                    ['Arm length',   '23.5"'],
+                    ['Back length',  '15.5"'],
+                    ['Inseam',       '30.0"'],
+                  ].map(([l, v]) => (
+                    <div key={l} className="flex justify-between border-b border-line/60 pb-1">
+                      <span className="text-ash">{l}</span>
+                      <span className="num">{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <button className="mt-4 text-[12px] text-ash underline underline-offset-2 hover:text-ink">View all 14 points + diagram</button>
+              </Card>
+            </div>
+
+            <Annot visible={app.tips} x={20} y={760} arrow="left" w={240}>
+              The customer sees the same milestone tracker — when the tailor advances, they're notified. Internal notes stay private.
+            </Annot>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+window.TailorOrders = TailorOrders;
+
+
+/* Tailor screen 3: Earnings & partner fabric catalog. */
+
+function TailorFabrics() {
+  const [cart, setCart] = useState([]);
+  const toggleCart = (id) => setCart(c => c.includes(id) ? c.filter(x => x !== id) : [...c, id]);
+  const months = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
+  const earnings = [1820, 2240, 1980, 2620, 2840, 2960, 2840];
+  const max = Math.max(...earnings);
+
+  return (
+    <div className="screen-enter max-w-[1280px] mx-auto px-10 py-14">
+      <div className="flex items-end justify-between mb-10">
+        <div>
+          <Eyebrow className="mb-3">Atelier Rivière · Earnings & sourcing</Eyebrow>
+          <Display className="text-[44px] leading-[1.05]">Books & bolts.</Display>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button kind="ghost" icon="download">Statement (CSV)</Button>
+          <Button kind="outline" icon="receipt">Tax pack 2025</Button>
+        </div>
+      </div>
+
+      {/* Earnings */}
+      <div className="grid grid-cols-12 gap-5 mb-10">
+        <Card className="col-span-8 p-8">
+          <div className="flex items-start justify-between">
+            <div>
+              <Eyebrow>YTD revenue · after platform fee</Eyebrow>
+              <div className="font-display text-[56px] leading-none mt-2 num">$17,300</div>
+              <div className="flex items-center gap-3 mt-3 text-[12px]">
+                <Pill kind="sage"><Icon name="trending-up" size={11} />+18% vs last year</Pill>
+                <span className="text-ash">Next payout · Fri Apr 19 · $1,242</span>
+              </div>
+            </div>
+            <div className="text-right">
+              <Eyebrow>Garments delivered</Eyebrow>
+              <div className="font-display text-[40px] leading-none mt-1 num">38</div>
+              <div className="text-[11px] text-mute mt-1">Avg. 9 days production</div>
+            </div>
+          </div>
+
+          <div className="mt-10 flex items-end h-[160px] gap-3 border-b border-line">
+            {earnings.map((v, i) => (
+              <div key={i} className="flex-1 flex flex-col items-center justify-end gap-2">
+                <div className="font-mono text-[10px] text-ash num">{(v / 1000).toFixed(1)}k</div>
+                <div className="w-full bg-cream" style={{ height: `${(v / max) * 120}px` }}>
+                  <div className="h-full bg-clay" style={{ opacity: i === earnings.length - 1 ? 1 : 0.7 }} />
+                </div>
+                <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-ash">{months[i]}</div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="col-span-4 p-8">
+          <Eyebrow>Repeat customers</Eyebrow>
+          <div className="font-display text-[48px] num leading-none mt-2">14</div>
+          <div className="text-[12px] text-ash">37% of all commissions</div>
+
+          <div className="mt-6 pt-6 border-t border-line">
+            <Eyebrow className="mb-3">Last 5 garments</Eyebrow>
+            <div className="space-y-2">
+              {[
+                ['Silk slip dress',     'A. L.',     '$634'],
+                ['Wool overcoat',       'J. M.',     '$1,090'],
+                ['Pleated trousers',    'I. O.',     '$420'],
+                ['Linen jacket',        'T. K.',     '$510'],
+                ['Velvet wrap top',     'P. S.',     '$298'],
+              ].map(([t, c, v], i) => (
+                <div key={i} className="flex items-baseline justify-between text-[12px] py-1 border-b border-line/60">
+                  <div className="flex-1">{t}</div>
+                  <div className="text-ash mx-3">{c}</div>
+                  <div className="num font-medium">{v}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Fabric catalog */}
+      <div className="flex items-end justify-between mb-6">
+        <div>
+          <Eyebrow className="mb-2">Partner fabric catalog</Eyebrow>
+          <Display className="text-[32px] leading-tight">Wholesale rates, no minimums.</Display>
+          <p className="text-[13px] text-ash mt-2 max-w-[440px]">Source for an active order with one click. Khallagh handles billing and ships directly to your studio.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <input placeholder="Search fabrics, suppliers…" className="bg-paper border border-line px-4 h-10 text-[13px] w-72 focus:outline-none focus:border-ink" />
+          {cart.length > 0 && (
+            <Button kind="accent" iconRight="arrow-right" size="md">
+              Order {cart.length} swatch{cart.length === 1 ? '' : 'es'}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-12 gap-4">
+        {window.AT.FABRIC_CATALOG.map(f => {
+          const inCart = cart.includes(f.id);
+          return (
+            <Card key={f.id} className={`col-span-4 p-0 overflow-hidden transition-all ${inCart ? 'border-clay' : ''}`}>
+              <EdImage src={f.swatch} ratio={4/3} />
+              <div className="p-5">
+                <div className="flex items-baseline justify-between">
+                  <div>
+                    <div className="font-display text-[18px] leading-tight">{f.name}</div>
+                    <div className="text-[11px] text-ash mt-1">{f.supplier}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-display text-[18px] num">{f.price}</div>
+                    <Pill kind={f.stock === 'In stock' ? 'sage' : f.stock === 'Backorder' ? 'outline' : 'clay'} className="mt-1">{f.stock}</Pill>
+                  </div>
+                </div>
+                <div className="mt-4 flex items-center gap-2">
+                  <Button kind="ghost" size="sm" icon="eye">Spec sheet</Button>
+                  <Button
+                    kind={inCart ? 'primary' : 'outline'} size="sm"
+                    icon={inCart ? 'check' : 'plus'}
+                    onClick={() => toggleCart(f.id)}
+                    className="ml-auto"
+                  >
+                    {inCart ? 'Added' : 'Order swatch'}
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+window.TailorFabrics = TailorFabrics;
+
+
+/* App: top-level router for role + screen. */
+
+function App() {
+  const [role, setRole] = useState('customer');
+  const [screen, setScreen] = useState('landing');
+  const [tips] = useState(false);
+  const [project, setProject] = useState(null);
+
+  const switchRole = (r) => {
+    setRole(r);
+    setScreen(r === 'customer' ? 'landing' : r === 'designer' ? 'queue' : 'feed');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  const go = (r, s) => {
+    setRole(r);
+    setScreen(s);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const personas = {
+    customer: { name: 'Anaïs L.',          sub: 'Paris · Customer' },
+    designer: { name: 'Lucie Marchetti',   sub: 'Milan · Senior designer' },
+    tailor:   { name: 'Atelier Rivière',   sub: 'Montréal · Tailor' },
+  };
+  const p = personas[role];
+
+  const ctxVal = useMemo(() => ({
+    role, screen, tips,
+    switchRole, go,
+    project, setProject,
+    currentName: p.name, currentSub: p.sub,
+  }), [role, screen, tips, project]);
+
+  return (
+    <AppCtx.Provider value={ctxVal}>
+      <TopBar />
+      <main key={role + '-' + screen}>
+        {role === 'customer' && screen === 'landing'      && <CustomerLanding />}
+        {role === 'customer' && screen === 'brief'        && <CustomerBrief />}
+        {role === 'customer' && screen === 'measurements' && <CustomerMeasurements />}
+        {role === 'customer' && screen === 'design'       && <CustomerDesign />}
+        {role === 'customer' && screen === 'bids'         && <CustomerBids />}
+        {role === 'customer' && screen === 'production'   && <CustomerProduction />}
+        {role === 'customer' && screen === 'delivery'     && <CustomerDelivery />}
+        {role === 'designer' && screen === 'queue'        && <DesignerQueue />}
+        {role === 'designer' && screen === 'workspace'    && <DesignerWorkspace />}
+        {role === 'designer' && screen === 'earnings'     && <DesignerEarnings />}
+        {role === 'tailor'   && screen === 'feed'         && <TailorFeed />}
+        {role === 'tailor'   && screen === 'orders'       && <TailorOrders />}
+        {role === 'tailor'   && screen === 'fabrics'      && <TailorFabrics />}
+      </main>
+      <footer className="border-t border-line bg-paper mt-20">
+        <div className="max-w-[1280px] mx-auto px-10 py-10 flex items-center justify-between text-[11px] text-ash">
+          <div className="flex items-center gap-3">
+            <div className="w-5 h-5 rounded-full border border-ink flex items-center justify-center">
+              <div className="w-1.5 h-1.5 rounded-full bg-clay" />
+            </div>
+            <span className="font-display text-[14px] text-ink">Khallagh</span>
+            <span className="font-mono uppercase tracking-[0.14em]">© 2026 · Made for you, exactly</span>
+          </div>
+          <div className="flex items-center gap-6 font-mono uppercase tracking-[0.14em]">
+            <button className="hover:text-ink transition-colors" onClick={() => { app.go('customer','landing'); setTimeout(() => document.getElementById('how-it-works')?.scrollIntoView({ behavior:'smooth' }), 100); }}>How it works</button>
+            <button className="hover:text-ink transition-colors" onClick={() => app.go('designer','queue')}>Become a designer</button>
+            <button className="hover:text-ink transition-colors" onClick={() => app.go('tailor','feed')}>Tailor partnership</button>
+            <button className="hover:text-ink transition-colors" onClick={() => app.go('customer','landing')}>Press</button>
+          </div>
+        </div>
+      </footer>
+    </AppCtx.Provider>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+
+  </script>
+</body>
+</html>
